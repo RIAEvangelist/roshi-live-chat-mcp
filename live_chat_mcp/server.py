@@ -24,7 +24,8 @@ from .identities import (
     sync_identities_from_google_meet,
     upsert_identity,
 )
-from .lipsync_engine import get_lipsync_status, prepare_avatar_assets
+from .lipsync_engine import build_neural_rig_adaptive, get_lipsync_status, prepare_avatar_assets
+from .presence_and_volume import check_camera_presence
 from .process_identity import apply_current_process_identity
 
 mcp = FastMCP(
@@ -364,10 +365,77 @@ def export_room_bundle(room_id: str) -> str:
 
 
 @mcp.tool()
+def repeat_last_speech(room_id: str = "", boost_volume: bool = False, volume_delta_pct: int = 15) -> str:
+    """Instantly replay the AI's last spoken utterance in the room (optionally bumping system volume if the user couldn't hear from across the room)."""
+    mgr = get_room_manager()
+    rid = room_id or mgr.ensure_default_room()["room"]["room_id"]
+    return _j(mgr.repeat_last_speech(room_id=rid, boost_volume=boost_volume, volume_delta_pct=volume_delta_pct))
+
+
+@mcp.tool()
+def control_volume(
+    system_volume_pct: int | None = None,
+    system_delta_pct: int | None = None,
+    system_mute: bool | None = None,
+    ai_volume_pct: int | None = None,
+) -> str:
+    """Read or adjust Windows master speaker volume (0-100%, relative delta, mute) and AI playback gain (20-200%) for across-the-room vs close-desk conversation."""
+    return _j(
+        get_room_manager().control_volume(
+            system_volume_pct=system_volume_pct,
+            system_delta_pct=system_delta_pct,
+            system_mute=system_mute,
+            ai_volume_pct=ai_volume_pct,
+        )
+    )
+
+
+@mcp.tool()
+def check_user_presence(wake_camera: bool = True) -> str:
+    """Check whether someone is physically in front of the laptop camera, who they are (via shared roshi-face-recognition-mcp when installed), distance estimate (close/desk/across_room), suggested volume, and gaze/affect (via roshi-visual-sentiment-mcp)."""
+    return _j(check_camera_presence(wake_visual_sentiment=wake_camera))
+
+
+@mcp.tool()
+def call_user_for_voice_chat(
+    prompt_text: str,
+    title: str = "",
+    room_id: str = "",
+    identity_id: str = "",
+    check_presence_first: bool = True,
+    auto_adjust_volume: bool = True,
+    show_toast: bool = True,
+    speak_aloud: bool = True,
+    wait_for_answer_sec: float = 0.0,
+) -> str:
+    """Call the user on their laptop when an AI needs to talk: checks camera presence, adjusts volume for distance, pops a bottom-right desktop toast, speaks the question aloud, and optionally listens for their spoken answer so the agent can operate from it."""
+    mgr = get_room_manager()
+    rid = room_id or mgr.ensure_default_room()["room"]["room_id"]
+    return _j(
+        mgr.call_user_for_voice_chat(
+            room_id=rid,
+            prompt_text=prompt_text,
+            title=title,
+            identity_id=identity_id,
+            check_presence_first=check_presence_first,
+            auto_adjust_volume=auto_adjust_volume,
+            show_toast=show_toast,
+            speak_aloud=speak_aloud,
+            wait_for_answer_sec=wait_for_answer_sec,
+        )
+    )
+
+
+@mcp.tool()
 def manage_lipsync_and_brain(action: str = "status", device: str = "GPU.0", identity_id: str = "") -> str:
-    """Inspect or warm the 3-tier local talking-head lip-sync engine and OpenVINO iGPU/NPU Voice Brain (`status`, `warm_brain`, `stop_brain`)."""
+    """Inspect, warm, or adaptively build the 3-tier LivePortrait 3D lip-sync rig (RTX GPU when free, else Intel iGPU) and OpenVINO Voice Brain (`status`, `warm_brain`, `stop_brain`, `build_rig`)."""
     mgr = get_room_manager()
     act = str(action or "status").strip().lower()
+    if act == "build_rig":
+        ident = get_identity(identity_id) if identity_id else get_identity()
+        if not ident or not ident.get("resolved_avatar_path"):
+            return _j({"ok": False, "error": "Identity or portrait image not found."})
+        return _j(build_neural_rig_adaptive(str(ident["identity_id"]), str(ident["resolved_avatar_path"])))
     if act == "warm_brain":
         ident = get_identity(identity_id) if identity_id else get_identity()
         mgr.brain.requested_device = str(device or "GPU.0").strip().upper()

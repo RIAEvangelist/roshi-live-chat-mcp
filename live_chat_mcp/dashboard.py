@@ -38,7 +38,8 @@ from .hosting import (
 )
 from .identities import get_identity, list_identities, sync_identities_from_google_meet, upsert_identity
 from .lan_share import bind_http_server_with_fallback, wrap_handler_with_lan_share
-from .lipsync_engine import prepare_avatar_assets
+from .lipsync_engine import build_neural_rig_adaptive, find_neural_rig_dir, get_neural_rig_manifest, prepare_avatar_assets
+from .presence_and_volume import check_camera_presence
 from .room_manager import LiveRoomManager
 from .roshi_ecosystem import register_with_server_manager
 
@@ -151,6 +152,14 @@ def _make_handler(manager: LiveRoomManager, port_ref: list[int]) -> type[BaseHTT
                 self._send_json(200, list_audio_devices())
                 return
 
+            if path == "/api/v1/volume":
+                self._send_json(200, manager.control_volume())
+                return
+
+            if path == "/api/v1/presence":
+                self._send_json(200, check_camera_presence(wake_visual_sentiment=False))
+                return
+
             if path == "/api/v1/hosting":
                 self._send_json(200, build_hosting_status(port=port_ref[0], running=True))
                 return
@@ -161,6 +170,28 @@ def _make_handler(manager: LiveRoomManager, port_ref: list[int]) -> type[BaseHTT
 
             if path == "/api/v1/identities":
                 self._send_json(200, list_identities())
+                return
+
+            if path.startswith("/api/v1/identities/") and path.endswith("/rig"):
+                iid = path[len("/api/v1/identities/") : -len("/rig")].strip("/")
+                manifest = get_neural_rig_manifest(iid)
+                if manifest:
+                    self._send_json(200, manifest)
+                    return
+                self._send_json(404, {"error": "Neural rig not built yet"})
+                return
+
+            if path.startswith("/api/v1/identities/") and "/rig/" in path:
+                tail = path[len("/api/v1/identities/") :]
+                iid, _, fname = tail.partition("/rig/")
+                rig_dir = find_neural_rig_dir(iid.strip("/"))
+                if rig_dir:
+                    fp = rig_dir / Path(fname).name
+                    if fp.is_file():
+                        ctype = "image/jpeg" if fp.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+                        self._send_bytes(200, ctype, fp.read_bytes(), cache="public, max-age=3600")
+                        return
+                self._send_json(404, {"error": "Rig frame not found"})
                 return
 
             if path.startswith("/api/v1/identities/") and path.endswith("/avatar"):
@@ -252,6 +283,47 @@ def _make_handler(manager: LiveRoomManager, port_ref: list[int]) -> type[BaseHTT
                         require_auth=bool(body.get("require_auth", True)),
                         rotate_token=bool(body.get("rotate_token", False)),
                         port=port_ref[0],
+                    )
+                    self._send_json(200, res)
+                    return
+
+                if path == "/api/v1/volume":
+                    if not self._require_loopback():
+                        return
+                    body = self._read_json()
+                    self._send_json(
+                        200,
+                        manager.control_volume(
+                            system_volume_pct=body.get("system_volume_pct"),
+                            system_delta_pct=body.get("system_delta_pct"),
+                            system_mute=body.get("system_mute"),
+                            ai_volume_pct=body.get("ai_volume_pct"),
+                        ),
+                    )
+                    return
+
+                if path == "/api/v1/presence/check":
+                    if not self._require_loopback():
+                        return
+                    body = self._read_json()
+                    self._send_json(200, check_camera_presence(wake_visual_sentiment=bool(body.get("wake", True))))
+                    return
+
+                if path == "/api/v1/attention/toast":
+                    if not self._require_loopback():
+                        return
+                    body = self._read_json()
+                    rid = str(body.get("room_id") or manager.ensure_default_room()["room"]["room_id"])
+                    res = manager.call_user_for_voice_chat(
+                        room_id=rid,
+                        prompt_text=str(body.get("prompt_text") or "Hey! Got a moment to chat?"),
+                        title=str(body.get("title") or ""),
+                        identity_id=str(body.get("identity_id") or ""),
+                        check_presence_first=bool(body.get("check_presence_first", False)),
+                        auto_adjust_volume=bool(body.get("auto_adjust_volume", False)),
+                        show_toast=True,
+                        speak_aloud=bool(body.get("speak_aloud", False)),
+                        wait_for_answer_sec=0.0,
                     )
                     self._send_json(200, res)
                     return
@@ -424,6 +496,16 @@ def _make_handler(manager: LiveRoomManager, port_ref: list[int]) -> type[BaseHTT
                         body = self._read_json()
                         res = manager.stop_speaking(room_id=rid, speech_id=str(body.get("speech_id") or ""))
                         self._send_json(200, res)
+                        return
+
+                    if sub == "repeat":
+                        body = self._read_json()
+                        res = manager.repeat_last_speech(
+                            room_id=rid,
+                            boost_volume=bool(body.get("boost_volume", False)),
+                            volume_delta_pct=int(body.get("volume_delta_pct") or 15),
+                        )
+                        self._send_json(200 if res.get("ok") else 400, res)
                         return
 
                     if sub == "export":

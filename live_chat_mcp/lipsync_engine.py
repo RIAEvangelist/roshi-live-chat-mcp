@@ -153,10 +153,10 @@ def get_lipsync_status(cache_dir: Path | None = None) -> dict[str, Any]:
         for sub in ("liveportrait-onnx", "liveportrait_onnx")
     )
     recommended = "tier1_no_gpu"
-    if lp_ready and (igpu["igpu_available"] or igpu["npu_available"]):
-        recommended = "tier2_igpu_npu"
-    elif gpu["available"] and not gpu["discrete_gpu_busy"] and lp_ready:
+    if gpu["available"] and not gpu["discrete_gpu_busy"] and lp_ready:
         recommended = "tier3_discrete_gpu"
+    elif lp_ready and (igpu["igpu_available"] or igpu["npu_available"]):
+        recommended = "tier2_igpu_npu"
     return {
         "cache_dir": str(cache),
         "venv_ready": venv_py.is_file(),
@@ -277,19 +277,108 @@ def extract_viseme_timeline(audio_path: str | Path, *, fps: int = DEFAULT_FPS) -
             level = min(1.0, (rms / norm) ** 0.72)
             if rms < 0.008:
                 level = 0.0
-            smooth = prev_open * 0.32 + level * 0.68
+            smooth = prev_open * 0.30 + level * 0.70
             prev_open = smooth
             wide = min(1.0, max(0.0, (zcr - 0.04) * 5.0)) * (0.35 + 0.65 * smooth)
+            if smooth < 0.06:
+                vis = "SIL"
+            elif smooth >= 0.56:
+                vis = "AA"
+            elif wide >= 0.45 and smooth >= 0.18:
+                vis = "EE"
+            elif smooth >= 0.24:
+                vis = "OH"
+            else:
+                vis = "MM"
             frames.append(
                 {
                     "t": round(idx / float(fps), 3),
                     "open": round(smooth, 3),
                     "wide": round(wide, 3),
+                    "energy": round(smooth, 3),
+                    "viseme": vis,
                 }
             )
         return {"fps": fps, "duration_sec": round(total_sec, 3), "frames": frames}
     except Exception:
         return {"fps": fps, "duration_sec": 0.0, "frames": []}
+
+
+def find_neural_rig_dir(identity_id: str) -> Path | None:
+    """Locate a built 20-pose LivePortrait ONNX neural rig (`lp_rig/rig_manifest.json`) across Live Chat & Google Meet vaults."""
+    from .config import get_google_meet_service_root
+
+    for base in (get_default_avatars_dir(), get_google_meet_service_root() / "vault" / "avatars"):
+        cand = base / identity_id / "lp_rig"
+        if (cand / "rig_manifest.json").is_file() and (cand / "neutral.jpg").is_file():
+            return cand
+    return None
+
+
+def get_neural_rig_manifest(identity_id: str) -> dict[str, Any] | None:
+    rig_dir = find_neural_rig_dir(identity_id)
+    if not rig_dir:
+        return None
+    try:
+        manifest = json.loads((rig_dir / "rig_manifest.json").read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict):
+            return None
+        manifest["rig_dir"] = str(rig_dir)
+        manifest["ready"] = True
+        return manifest
+    except Exception:
+        return None
+
+
+def build_neural_rig_adaptive(
+    identity_id: str,
+    portrait_path: str | Path,
+    *,
+    preferred_tier: str = "auto",
+    cache_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build a 20-pose 3D LivePortrait ONNX neural rig using RTX GPU when free, else Intel iGPU (0% RTX load)."""
+    cache = Path(cache_dir or get_lipsync_cache_dir())
+    venv_py = _lipsync_venv_python(cache)
+    worker = Path(__file__).resolve().parent / "lipsync_worker.py"
+    if not venv_py.is_file() or not worker.is_file():
+        return {"ok": False, "error": "LivePortrait ONNX venv or worker not installed."}
+    model_dir = None
+    for sub in ("liveportrait-onnx", "liveportrait_onnx"):
+        cand = cache / "models" / sub
+        if cand.is_dir() and any(cand.glob("*.onnx")):
+            model_dir = cand
+            break
+    if not model_dir:
+        return {"ok": False, "error": "LivePortrait ONNX weights not found."}
+
+    gpu = probe_gpu()
+    if preferred_tier in ("tier2_igpu_npu", "tier3_discrete_gpu"):
+        tier = preferred_tier
+    elif gpu["available"] and not gpu["discrete_gpu_busy"]:
+        tier = "tier3_discrete_gpu"
+    else:
+        tier = "tier2_igpu_npu"
+
+    out_dir = ensure_private_dir(get_default_avatars_dir() / identity_id / "lp_rig")
+    cmd = [
+        str(venv_py),
+        str(worker),
+        "build-rig",
+        "--portrait",
+        str(Path(portrait_path).expanduser().resolve()),
+        "--out-dir",
+        str(out_dir),
+        "--model-dir",
+        str(model_dir),
+        "--tier",
+        tier,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+    if proc.returncode != 0:
+        return {"ok": False, "tier": tier, "error": (proc.stderr or proc.stdout or "rig build failed")[-400:]}
+    manifest = get_neural_rig_manifest(identity_id)
+    return {"ok": bool(manifest), "tier": tier, "manifest": manifest}
 
 
 def read_avatar_data_uri(avatar_path: str | Path) -> str:

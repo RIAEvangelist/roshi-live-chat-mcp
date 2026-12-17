@@ -900,6 +900,7 @@ class InterruptibleAudioPlayer:
         *,
         speech_id: str,
         render_wave_id: int | None = None,
+        gain: float = 1.0,
     ) -> dict[str, Any]:
         """Play a WAV file synchronously until finished or interrupted via `stop()`."""
         cancel = threading.Event()
@@ -915,7 +916,7 @@ class InterruptibleAudioPlayer:
         t0 = time.monotonic()
         try:
             if sys.platform == "win32":
-                interrupted = self._play_winmm(Path(wav_path), cancel, render_wave_id)
+                interrupted = self._play_winmm(Path(wav_path), cancel, render_wave_id, gain=gain)
             else:
                 interrupted = self._play_posix(Path(wav_path), cancel)
         finally:
@@ -932,10 +933,20 @@ class InterruptibleAudioPlayer:
             "duration_sec": round(time.monotonic() - t0, 2),
         }
 
-    def _play_winmm(self, wav_path: Path, cancel: threading.Event, render_wave_id: int | None) -> bool:
+    def _play_winmm(self, wav_path: Path, cancel: threading.Event, render_wave_id: int | None, gain: float = 1.0) -> bool:
         pcm, sr, ch, sw = read_wav_pcm(wav_path)
         if not pcm:
             return False
+        g = max(0.15, min(2.0, float(gain or 1.0)))
+        if sw == 2 and abs(g - 1.0) > 0.02:
+            samples = array.array("h")
+            samples.frombytes(pcm)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            scaled = array.array("h", (max(-32768, min(32767, int(round(s * g)))) for s in samples))
+            if sys.byteorder != "little":
+                scaled.byteswap()
+            pcm = scaled.tobytes()
         winmm = ctypes.WinDLL("winmm", use_last_error=True)
         hwo = wintypes.HANDLE()
         dev_id = 0xFFFFFFFF if render_wave_id is None else int(render_wave_id)

@@ -1,4 +1,4 @@
-"""Studio Dashboard HTML/CSS/JS and Mobile/LAN `/join` Companion Page for Roshi's Live Chat MCP."""
+"""Concept C — 'Zen Focus Conversational Sanctuary' Studio UI + Real 20-Pose LivePortrait 3D Neural Lip-Sync."""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ STUDIO_HTML = r"""<!DOCTYPE html>
   <meta name="theme-color" content="#08101c" />
   <style>
     :root {
-      --bg: #08101c;
-      --bg2: #0d1728;
-      --panel: #101d33;
-      --panel2: #14243e;
-      --border: rgba(212, 168, 83, 0.22);
+      --bg: #070e19;
+      --bg2: #0c1627;
+      --panel: rgba(16, 28, 48, 0.88);
+      --glass: rgba(12, 22, 39, 0.78);
+      --border: rgba(212, 168, 83, 0.28);
       --border-soft: rgba(148, 163, 184, 0.16);
       --gold: #d4a853;
       --gold-soft: rgba(212, 168, 83, 0.16);
@@ -25,349 +25,425 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       --cyan-soft: rgba(56, 189, 248, 0.16);
       --green: #34d399;
       --rose: #fb7185;
-      --text: #eef2ff;
+      --text: #eef4ff;
       --muted: #94a3b8;
-      --left-w: 295px;
-      --right-w: 320px;
+      --right-w: 310px;
+      --left-w: 280px;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
-      background: radial-gradient(circle at top right, #12223d 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 42% 18%, #12233f 0%, var(--bg) 62%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 13px;
     }
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+
+    /* ── Top Header (Concept C Clean Sanctuary Bar) ── */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 14px; background: rgba(8, 16, 28, 0.92);
-      border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 50px;
+      padding: 8px 16px; background: rgba(7, 14, 25, 0.94);
+      border-bottom: 1px solid var(--border-soft); flex-shrink: 0; min-height: 54px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand img { width: 32px; height: 32px; object-fit: contain; }
-    .brand-title { font-weight: 700; font-size: 15px; color: var(--gold); letter-spacing: 0.2px; white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .pill {
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; color: var(--gold); white-space: nowrap; }
+    .brand img { width: 30px; height: 30px; object-fit: contain; }
+    .room-select {
+      background: #0d1a2e; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; outline: none; max-width: 220px;
+    }
+    .status-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sp-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border-soft); background: rgba(255,255,255,0.04); color: var(--text);
-      font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 11px; font-weight: 600; border: 1px solid var(--border-soft);
+      background: rgba(255,255,255,0.04); color: var(--text); white-space: nowrap;
     }
-    .pill:hover { border-color: var(--gold); background: var(--gold-soft); }
-    .pill.active { border-color: var(--cyan); background: var(--cyan-soft); color: #e0f2fe; }
-    .pill.live { border-color: var(--rose); background: rgba(251, 113, 133, 0.2); color: #fecdd3; }
-    .pill.gold { border-color: var(--gold); background: var(--gold-soft); color: #fef3c7; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .sp-pill.green { border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.12); color: #a7f3d0; }
+    .sp-pill.cyan { border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); color: #bae6fd; }
+    .sp-pill.gold { border-color: rgba(212,168,83,0.45); background: rgba(212,168,83,0.14); color: #fef3c7; cursor: pointer; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; }
     .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
     .dot.live { background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.45; transform:scale(1.25); } }
 
-    .workspace { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px;
+      border: 1px solid var(--border-soft); background: rgba(255,255,255,0.04); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .nav-btn:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .nav-btn.active { border-color: var(--cyan); background: var(--cyan-soft); color: #e0f2fe; }
+
+    /* ── Workspace Layout (Collapsible Left Drawer + Focused Center + Resizable Right Inspector) ── */
+    .workspace { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; position: relative; }
     .rail {
-      background: rgba(13, 23, 40, 0.88); display: flex; flex-direction: column; min-height: 0;
-      overflow: hidden; flex-shrink: 0; transition: width 0.14s ease;
+      background: rgba(10, 18, 32, 0.92); display: flex; flex-direction: column; min-height: 0;
+      overflow: hidden; flex-shrink: 0; transition: width 0.16s ease;
     }
     .rail-left { width: var(--left-w); border-right: 1px solid var(--border-soft); }
     .rail-right { width: var(--right-w); border-left: 1px solid var(--border-soft); }
     .rail.collapsed { width: 0 !important; border: none !important; overflow: hidden; }
-    .splitter {
-      width: 5px; cursor: col-resize; background: transparent; flex-shrink: 0;
-      transition: background 0.15s ease;
-    }
+    .splitter { width: 5px; cursor: col-resize; background: transparent; flex-shrink: 0; }
     .splitter:hover, .splitter.dragging { background: rgba(212, 168, 83, 0.45); }
     .splitter.hidden { display: none; }
+    .rail-scroll { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
 
-    .rail-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .section-card {
-      background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    .card {
+      background: var(--panel); border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); font-weight: 700;
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--gold); font-weight: 700;
     }
 
+    /* ── Focused Center Stage (Concept C Sanctuary) ── */
     .center-stage {
       flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
-      overflow: hidden; padding: 10px 12px; gap: 10px;
+      align-items: center; overflow: hidden; padding: 14px 20px 14px; gap: 12px;
     }
 
-    /* AI Video Stage */
-    .video-stage {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
-      background: linear-gradient(160deg, rgba(16, 29, 51, 0.92), rgba(8, 16, 28, 0.95));
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px; flex-shrink: 0;
+    /* Anchored Multi-AI Video Stage (1 Hero Centered -> Responsive Grid for 2+ AIs!) */
+    .stage-container {
+      width: 100%; max-width: 820px; flex-shrink: 0;
+      display: grid; gap: 12px; justify-items: center;
+      grid-template-columns: 1fr;
     }
-    .avatar-card {
-      position: relative; border-radius: 12px; overflow: hidden; background: #060b14;
-      border: 1px solid rgba(56, 189, 248, 0.28); aspect-ratio: 16 / 9; max-height: 250px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .avatar-card.speaking { border-color: var(--gold); box-shadow: 0 0 22px rgba(212, 168, 83, 0.32); }
-    .avatar-card canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .avatar-overlay {
-      position: absolute; left: 10px; bottom: 8px; right: 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
-    }
-    .avatar-tag {
-      background: rgba(8, 16, 28, 0.82); backdrop-filter: blur(6px);
-      border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 600; color: var(--text);
-    }
-    .meter-bar {
-      width: 90px; height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden;
-    }
-    .meter-fill { height: 100%; width: 4%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width 0.08s linear; }
+    .stage-container.multi-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 960px; }
+    .stage-container.multi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1080px; }
 
-    /* Mode Controls Bar */
-    .controls-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 8px 10px; flex-shrink: 0;
+    .hero-frame {
+      position: relative; width: 100%; max-width: 680px; aspect-ratio: 4 / 3; max-height: 41vh;
+      border-radius: 18px; overflow: hidden; background: #050a14;
+      border: 1.5px solid rgba(212, 168, 83, 0.42);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.55), 0 0 36px rgba(212, 168, 83, 0.14);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .ctrl-group { display: flex; align-items: center; gap: 5px; }
-    .ctrl-label { font-size: 11px; color: var(--muted); font-weight: 600; }
-    select, input, textarea {
-      background: #0a1322; color: var(--text); border: 1px solid var(--border-soft);
-      border-radius: 8px; padding: 5px 8px; font-size: 12px; outline: none;
+    .stage-container.multi-2 .hero-frame,
+    .stage-container.multi-3 .hero-frame { max-width: 100%; max-height: 34vh; }
+    .hero-frame.speaking {
+      border-color: var(--gold);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), 0 0 42px rgba(212, 168, 83, 0.42), 0 0 18px rgba(56, 189, 248, 0.24);
     }
-    select:focus, input:focus, textarea:focus { border-color: var(--cyan); }
-    .btn {
-      background: rgba(56, 189, 248, 0.14); color: var(--text); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn:hover { background: rgba(56, 189, 248, 0.25); }
-    .btn.gold { background: rgba(212, 168, 83, 0.18); border-color: var(--gold); color: #fef3c7; }
-    .btn.gold:hover { background: rgba(212, 168, 83, 0.32); }
-    .btn.danger { background: rgba(251, 113, 133, 0.18); border-color: var(--rose); color: #fecdd3; }
-    .btn.sm { padding: 3px 8px; font-size: 11px; }
+    .hero-frame canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
 
-    /* Transcript Stream */
-    .transcript-wrap {
-      flex: 1; min-height: 0; display: flex; flex-direction: column;
-      background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden;
+    .stage-top-badge {
+      position: absolute; top: 10px; right: 12px;
+      background: rgba(7, 14, 25, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 600; color: #bae6fd;
+      display: flex; align-items: center; gap: 6px; pointer-events: none;
     }
-    .partial-banner {
-      padding: 6px 12px; background: rgba(56, 189, 248, 0.1); border-bottom: 1px solid var(--border-soft);
-      font-size: 12px; color: #bae6fd; display: none; align-items: center; justify-content: space-between;
+    .caption-ribbon {
+      position: absolute; left: 16px; right: 16px; bottom: 12px;
+      background: rgba(7, 14, 25, 0.84); backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 168, 83, 0.35); border-radius: 12px;
+      padding: 8px 13px; display: flex; flex-direction: column; gap: 2px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
-    .partial-banner.visible { display: flex; }
-    .transcript-list { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .caption-speaker { font-size: 11px; font-weight: 700; color: var(--gold); display: flex; align-items: center; justify-content: space-between; }
+    .caption-text { font-size: 13px; color: #f8fafc; line-height: 1.38; max-height: 2.8em; overflow: hidden; }
+
+    /* Rolling Conversation Feed */
+    .feed-wrap {
+      width: 100%; max-width: 820px; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 2px 4px;
+    }
     .turn {
-      background: rgba(8, 16, 28, 0.65); border: 1px solid var(--border-soft); border-left: 3px solid var(--cyan);
-      border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+      background: rgba(13, 24, 42, 0.78); border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--cyan); border-radius: 12px;
+      padding: 9px 13px; display: flex; flex-direction: column; gap: 4px;
     }
     .turn.ai { border-left-color: var(--gold); background: rgba(212, 168, 83, 0.08); }
     .turn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
-    .turn-speaker { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
-    .badge {
-      font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted);
-    }
-    .turn-text { font-size: 13px; line-height: 1.45; color: #f8fafc; }
+    .turn-who { display: flex; align-items: center; gap: 7px; font-weight: 700; color: var(--text); }
+    .chip { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted); font-weight: 600; }
+    .chip.gold { background: rgba(212,168,83,0.18); color: #fde68a; }
+    .chip.cyan { background: rgba(56,189,248,0.18); color: #bae6fd; }
+    .turn-body { font-size: 13.5px; line-height: 1.48; color: #f1f5f9; }
 
-    .composer {
-      display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border-soft); background: rgba(8, 16, 28, 0.8);
+    /* Bottom Floating Glass Command Dock (Concept C Signature — Single Crisp Row!) */
+    .command-dock {
+      width: 100%; max-width: 980px; flex-shrink: 0;
+      background: rgba(12, 22, 39, 0.92); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 7px 10px; display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); position: relative;
     }
-    .composer input { flex: 1; }
+    @media (max-width: 940px) { .command-dock { flex-wrap: wrap; } }
+    .go-live-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(212, 168, 83, 0.34));
+      color: #fffbeb; font-weight: 800; font-size: 12.5px; cursor: pointer;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); transition: all 0.16s ease; white-space: nowrap; flex-shrink: 0;
+    }
+    .go-live-btn:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(212, 168, 83, 0.45); }
+    .go-live-btn.live {
+      border-color: var(--rose); background: linear-gradient(135deg, rgba(251, 113, 133, 0.34), rgba(212, 168, 83, 0.28));
+      box-shadow: 0 0 24px rgba(251, 113, 133, 0.42);
+    }
+    .dock-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: rgba(255,255,255,0.04); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .dock-btn:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+    .dock-btn.danger { border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.14); color: #fecdd3; }
+    .dock-btn.danger:hover { background: rgba(251,113,133,0.28); }
+    .dock-input {
+      flex: 1; min-width: 110px; background: #070f1d; color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; outline: none;
+    }
+    .dock-input:focus { border-color: var(--cyan); }
+    .send-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--gold); flex-shrink: 0;
+      background: linear-gradient(135deg, #d4a853, #b58732); color: #08101c;
+      font-weight: 900; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
 
-    .list-item {
-      padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border-soft);
-      background: rgba(8, 16, 28, 0.55); display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+    /* Popover Panels (Mode & Volume) */
+    .popover {
+      display: none; position: absolute; bottom: calc(100% + 10px); left: 12px; z-index: 50;
+      width: min(360px, 92vw); background: #0d1a2e; border: 1px solid var(--gold);
+      border-radius: 14px; padding: 14px; box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+      flex-direction: column; gap: 10px;
     }
-    .list-item.active { border-color: var(--gold); background: var(--gold-soft); }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .popover.open { display: flex; }
+    .pop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .pop-row select, .pop-row input[type=range] { background: #070e19; color: var(--text); border: 1px solid var(--border-soft); border-radius: 8px; padding: 5px 8px; }
+
+    /* Right Inspector Speaker Cards + VU Bars */
+    .speaker-card {
+      background: rgba(8, 16, 28, 0.72); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .speaker-card.ai { border-color: rgba(212, 168, 83, 0.36); background: rgba(212, 168, 83, 0.07); }
+    .speaker-card.active { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.2); }
+    .vu-track { height: 5px; width: 100%; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .vu-fill { height: 100%; width: 6%; background: linear-gradient(90deg, var(--cyan), var(--green), var(--gold)); transition: width 0.08s linear; }
+
+    .btn-sm {
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border-soft); background: rgba(255,255,255,0.05); color: var(--text); white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .btn-sm.gold { border-color: var(--gold); background: var(--gold-soft); color: #fef3c7; }
+
+    .qr-box {
+      background: #ffffff; padding: 10px; border-radius: 12px; width: 170px; height: 170px;
+      margin: 4px auto; display: flex; align-items: center; justify-content: center;
+    }
+    .qr-box svg { width: 100%; height: 100%; }
 
     /* Zen Mokugyo Loader */
     .mokugyo-loader {
-      display: none; position: fixed; inset: 0; background: rgba(8, 16, 28, 0.78); backdrop-filter: blur(5px);
+      display: none; position: fixed; inset: 0; background: rgba(7, 14, 25, 0.8); backdrop-filter: blur(6px);
       z-index: 90; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
     }
     .mokugyo-loader.visible { display: flex; }
     .mokugyo-stage { position: relative; width: 120px; height: 110px; }
-    .mokugyo-body { position: absolute; bottom: 0; left: 10px; width: 100px; height: auto; animation: mokuPulse 1.1s ease-in-out infinite; }
+    .mokugyo-body { position: absolute; bottom: 0; left: 10px; width: 100px; animation: mokuPulse 1.1s ease-in-out infinite; }
     .mokugyo-mallet { position: absolute; top: 0; right: 2px; width: 74px; transform-origin: 85% 75%; animation: malletTap 1.1s ease-in-out infinite; }
-    @keyframes malletTap { 0%, 100% { transform: rotate(-22deg); } 45% { transform: rotate(8deg); } }
-    @keyframes mokuPulse { 0%, 40%, 100% { transform: scale(1); } 50% { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(212,168,83,0.65)); } }
+    @keyframes malletTap { 0%,100% { transform: rotate(-22deg); } 45% { transform: rotate(8deg); } }
+    @keyframes mokuPulse { 0%,40%,100% { transform: scale(1); } 50% { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(212,168,83,0.65)); } }
 
     /* Theater & Immersive Fullscreen */
     body.theater .rail, body.theater .splitter { display: none !important; }
-    body.immersive .topbar { padding: 4px 10px; min-height: 38px; }
+    body.theater .hero-frame { max-height: 54vh; max-width: 780px; }
+    body.immersive .topbar { display: none !important; }
     body.immersive .rail, body.immersive .splitter { display: none !important; }
-    .exit-immersive {
-      display: none; position: fixed; top: 10px; right: 14px; z-index: 95;
-    }
+    body.immersive .hero-frame { max-height: 58vh; max-width: 820px; }
+    .exit-immersive { display: none; position: fixed; top: 12px; right: 16px; z-index: 95; }
     body.immersive .exit-immersive { display: inline-flex; }
 
+    /* Slide-Over Settings & Queue Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(4,9,18,0.55); z-index: 70; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(390px, 94vw); height: 100%; background: #0c172a; border-left: 1px solid var(--gold);
+      padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+
     /* Origin-Guarded PWA Install Modal */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(4, 9, 18, 0.72);
-      z-index: 80; align-items: center; justify-content: center;
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(4,9,18,0.72); z-index: 85; align-items: center; justify-content: center; }
     .modal-backdrop.visible { display: flex; }
-    .modal-card {
-      width: min(440px, 92vw); background: var(--panel); border: 1px solid var(--gold);
-      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    }
-    .qr-box { background: #fff; padding: 8px; border-radius: 10px; width: 168px; height: 168px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
-    .qr-box svg { width: 100%; height: 100%; }
+    .modal-card { width: min(430px, 92vw); background: #101d33; border: 1px solid var(--gold); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- CLEAN CONCEPT C TOP HEADER -->
     <header class="topbar">
-      <div class="brand">
-        <img src="/assets/logo.png" alt="Roshi Live Chat" />
-        <div>
-          <div class="brand-title">Roshi's Live Chat Studio</div>
-          <div class="brand-sub" id="topSub">Streaming Nemotron-3-Diarization · Hardware AEC · Multi-Mic & LAN · 3-Tier AI Video</div>
+      <div class="top-left">
+        <div class="brand"><img src="/assets/logo.png" alt="Roshi Live Chat" />Roshi Live Chat</div>
+        <select class="room-select" id="selRoom" title="Switch active live room"></select>
+        <div class="status-pills">
+          <span class="sp-pill green" id="pillNemo"><span class="dot ok"></span>Nemotron Ready</span>
+          <span class="sp-pill cyan" id="pillLipsync"><span class="dot cyan"></span>LivePortrait 3D · Auto</span>
+          <span class="sp-pill gold" id="pillHosting" title="Click to toggle Local Only / Intranet LAN QR"><span class="dot gold" id="hostingDot"></span><span id="hostingLabel">LOCAL ONLY</span></span>
         </div>
       </div>
-      <div class="top-actions">
-        <button class="pill" id="btnToggleLeft" title="Toggle Rooms & Participants Rail">☰ Left</button>
-        <button class="pill" id="btnToggleRight" title="Toggle Queue, Hardware & LAN QR Rail">Right ☰</button>
-        <button class="pill" id="btnTheater" title="Theater Mode (T)">🎬 Theater</button>
-        <button class="pill" id="btnFullscreen" title="Immersive Fullscreen (F)">⛶ Fullscreen</button>
-        <button class="pill" id="btnHostingMode"><span class="dot" id="hostingDot"></span><span id="hostingLabel">LOCAL ONLY</span></button>
-        <button class="pill gold" id="btnInstallApp" style="display:none;">⬇ Install App</button>
+      <div class="top-right">
+        <button class="nav-btn" id="btnRoomsDrawer" title="Toggle Rooms & AI Identities Drawer">☰ Rooms</button>
+        <button class="nav-btn" id="btnSettingsDrawer" title="Open Whisper Queue, Presence & Hardware Drawer">⚙ Settings & Queue <span class="chip gold" id="hdrQueueBadge" style="display:none;">0</span></button>
+        <button class="nav-btn" id="btnTheater" title="Theater Mode (T)">🎬 Theater</button>
+        <button class="nav-btn" id="btnFullscreen" title="Immersive Fullscreen (F)">⛶ Fullscreen</button>
+        <button class="nav-btn" id="btnInstallApp" style="display:none;border-color:var(--gold);color:#fef3c7;">⬇ Install</button>
       </div>
     </header>
 
     <div class="workspace">
-      <!-- LEFT RAIL -->
-      <aside class="rail rail-left" id="leftRail">
+      <!-- COLLAPSIBLE LEFT ROOMS & IDENTITIES DRAWER (Collapsed by default in Concept C for Zen Focus!) -->
+      <aside class="rail rail-left collapsed" id="leftRail">
         <div class="rail-scroll">
-          <div class="section-card">
-            <div class="section-head">
-              <span>Live Rooms</span>
-              <button class="btn sm gold" id="btnNewRoom">+ New</button>
-            </div>
+          <div class="card">
+            <div class="card-head"><span>Live Rooms</span><button class="btn-sm gold" id="btnNewRoom">+ New</button></div>
             <div id="roomsList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
-
-          <div class="section-card">
-            <div class="section-head">
-              <span>Participants & Mic Routing</span>
-              <button class="btn sm" id="btnAddPart">+ Person</button>
-            </div>
-            <div id="participantsList" style="display:flex;flex-direction:column;gap:6px;"></div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-head">
-              <span>AI Identities</span>
-              <button class="btn sm" id="btnSyncMeet">Sync Meet</button>
-            </div>
+          <div class="card">
+            <div class="card-head"><span>AI Identities</span><button class="btn-sm" id="btnSyncMeet">Sync Meet</button></div>
             <div id="identitiesList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
       </aside>
+      <div class="splitter hidden" id="leftSplitter" title="Drag to resize · Double-click to reset"></div>
 
-      <div class="splitter" id="leftSplitter" title="Drag to resize · Double-click to reset"></div>
-
-      <!-- CENTER STAGE -->
+      <!-- FOCUSED CENTER SANCTUARY STAGE -->
       <main class="center-stage">
-        <section class="video-stage" id="videoStage"></section>
+        <section class="stage-container" id="videoStage"></section>
+        <section class="feed-wrap" id="transcriptList"></section>
 
-        <section class="controls-bar">
-          <button class="btn gold" id="btnCaptureToggle">🎙 Start Live Mic</button>
-          <button class="btn danger" id="btnBargeStop" title="Interrupt active AI speech immediately">⏹ Stop AI</button>
+        <!-- FLOATING GLASS COMMAND DOCK -->
+        <section class="command-dock">
+          <button class="go-live-btn" id="btnCaptureToggle">🎙 Go Live</button>
+          <button class="dock-btn danger" id="btnBargeStop" title="Stop active AI speech immediately">⏹ Interrupt AI</button>
+          <button class="dock-btn" id="btnRepeat" title="Repeat AI's last spoken reply (or say 'repeat' across the room!)">↻ Repeat</button>
+          <button class="dock-btn" id="btnModePop">Hybrid · Full-Duplex ▾</button>
+          <button class="dock-btn" id="btnVolPop">🔊 Vol</button>
+          <button class="dock-btn" id="btnPresenceCheck" title="Check camera presence & distance">📷 Presence</button>
+          <input class="dock-input" id="msgInput" placeholder="Type a message or speak freely... (Enter to send)" />
+          <button class="send-btn" id="btnSendMsg" title="Send message">➤</button>
 
-          <div class="ctrl-group">
-            <span class="ctrl-label">Room:</span>
-            <select id="selAudioMode">
-              <option value="hybrid">Hybrid (AEC + Mics + LAN)</option>
-              <option value="shared_mic_diarized">Shared Mic + Diarization</option>
-              <option value="multi_mic_per_person">Multi-Mic Per Person</option>
-            </select>
+          <!-- Mode Popover -->
+          <div class="popover" id="popMode">
+            <div class="card-head"><span>Room & AI Controls</span><button class="btn-sm" onclick="closePopovers()">✕</button></div>
+            <div class="pop-row">
+              <span>Room Audio</span>
+              <select id="selAudioMode">
+                <option value="hybrid">Hybrid (AEC + Mics + LAN)</option>
+                <option value="shared_mic_diarized">Shared Mic + Diarization</option>
+                <option value="multi_mic_per_person">Multi-Mic Per Person</option>
+              </select>
+            </div>
+            <div class="pop-row">
+              <span>AI Mode</span>
+              <select id="selAiMode">
+                <option value="live_conversational">Full-Duplex Live</option>
+                <option value="wake_word_or_direct">Wake-Word / Direct</option>
+                <option value="whisper_approval">Whisper Approval</option>
+                <option value="listen_and_transcribe">Scribe Only (Silent)</option>
+              </select>
+            </div>
+            <div class="pop-row">
+              <span>Voice Brain</span>
+              <select id="selBrainMode">
+                <option value="both">Both (Local iGPU + MCP)</option>
+                <option value="local_brain">Local iGPU / Model Manager</option>
+                <option value="mcp_agent_only">MCP / Agent Board Only</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+            <div class="pop-row">
+              <button class="btn-sm" id="btnAec">Hardware AEC: ON</button>
+              <button class="btn-sm" id="btnRadio">Radio 10s Pause: OFF</button>
+            </div>
+            <div class="pop-row" style="border-top:1px solid var(--border-soft);padding-top:8px;">
+              <input id="msgSpeaker" style="width:120px;background:#070e19;color:var(--text);border:1px solid var(--border-soft);border-radius:8px;padding:4px 8px;" value="Host" placeholder="Your name" />
+              <button class="btn-sm gold" id="btnSpeakAsAi">Test AI Lip-Sync</button>
+            </div>
           </div>
 
-          <div class="ctrl-group">
-            <span class="ctrl-label">AI:</span>
-            <select id="selAiMode">
-              <option value="live_conversational">Full-Duplex Live</option>
-              <option value="wake_word_or_direct">Wake-Word / Direct</option>
-              <option value="whisper_approval">Whisper Approval</option>
-              <option value="listen_and_transcribe">Scribe Only (Silent)</option>
-            </select>
-          </div>
-
-          <div class="ctrl-group">
-            <span class="ctrl-label">Brain:</span>
-            <select id="selBrainMode">
-              <option value="both">Both (Local + MCP)</option>
-              <option value="local_brain">Local iGPU/NPU</option>
-              <option value="mcp_agent_only">MCP / Agent Board</option>
-              <option value="off">Off</option>
-            </select>
-          </div>
-
-          <button class="pill" id="btnAec">AEC: ON</button>
-          <button class="pill" id="btnRadio">Radio 10s: OFF</button>
-          <button class="btn sm" id="btnExport">Export SHA-256</button>
-        </section>
-
-        <section class="transcript-wrap">
-          <div class="partial-banner" id="partialBanner">
-            <span id="partialText">Listening...</span>
-            <span class="badge">LIVE STREAMING</span>
-          </div>
-          <div class="transcript-list" id="transcriptList"></div>
-          <div class="composer">
-            <input id="msgSpeaker" style="max-width:130px;" value="Host" placeholder="Your name" />
-            <input id="msgInput" placeholder="Speak into mic or type a message to the room (Enter to send)..." />
-            <button class="btn" id="btnSendMsg">Send</button>
-            <button class="btn gold" id="btnAiSpeakPrompt" title="Have AI speak this text directly">Speak as AI</button>
+          <!-- Volume Popover -->
+          <div class="popover" id="popVol" style="left:auto;right:12px;">
+            <div class="card-head"><span>System & AI Volume</span><button class="btn-sm" onclick="closePopovers()">✕</button></div>
+            <div class="pop-row">
+              <span>Laptop Speakers</span>
+              <span id="lblSysVol" style="color:var(--gold);font-weight:700;">--%</span>
+            </div>
+            <input type="range" id="rngSysVol" min="0" max="100" value="70" style="width:100%;" />
+            <div class="pop-row">
+              <span>AI Voice Gain</span>
+              <span id="lblAiVol" style="color:var(--cyan);font-weight:700;">100%</span>
+            </div>
+            <input type="range" id="rngAiVol" min="30" max="180" value="100" style="width:100%;" />
+            <div style="font-size:11px;color:var(--muted);">Voice shortcuts work across the room: say <strong>"repeat"</strong>, <strong>"louder"</strong>, or <strong>"quieter"</strong> anytime.</div>
           </div>
         </section>
       </main>
 
+      <!-- SLIM RESIZABLE RIGHT INSPECTOR (Active Speakers & Mics + LAN QR Join) -->
       <div class="splitter" id="rightSplitter" title="Drag to resize · Double-click to reset"></div>
-
-      <!-- RIGHT RAIL -->
       <aside class="rail rail-right" id="rightRail">
         <div class="rail-scroll">
-          <div class="section-card">
-            <div class="section-head">
-              <span>Whisper Approval Queue</span>
-              <span class="badge" id="queueCount">0</span>
+          <div class="card">
+            <div class="card-head">
+              <span>Active Speakers & Mics</span>
+              <button class="btn-sm" id="btnAddPart">+ Add</button>
             </div>
-            <div id="queueList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="participantsList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
-          <div class="section-card">
-            <div class="section-head">
-              <span>Multi-Device LAN Join</span>
-              <span class="badge" id="lanBadge">OFF</span>
+          <div class="card">
+            <div class="card-head">
+              <span>LAN Multi-Device Join</span>
+              <span class="chip" id="lanBadge">OFF</span>
             </div>
-            <div id="lanShareArea" style="display:flex;flex-direction:column;gap:8px;">
-              <div style="color:var(--muted);font-size:12px;">Enable Intranet (LAN) to let phones, tablets, or laptops scan a QR code and join this live room with their own mic & video view.</div>
-              <button class="btn gold" id="btnEnableLan">Enable Intranet LAN Join</button>
-            </div>
-          </div>
-
-          <div class="section-card">
-            <div class="section-head">
-              <span>Runtime & Hardware</span>
-              <button class="btn sm" id="btnRefreshDoctor">Refresh</button>
-            </div>
-            <div id="doctorBox" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);"></div>
+            <div id="lanShareArea" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
       </aside>
     </div>
   </div>
 
-  <button class="pill gold exit-immersive" id="btnExitImmersive">✕ Exit Fullscreen (Esc)</button>
+  <!-- SLIDE-OVER SETTINGS, WHISPER QUEUE & HARDWARE DRAWER -->
+  <div class="drawer-backdrop" id="settingsDrawer" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="drawer-panel">
+      <div class="card-head" style="font-size:13px;"><span>Studio Settings, Queue & Hardware</span><button class="btn-sm" onclick="$('settingsDrawer').classList.remove('open')">✕ Close</button></div>
+
+      <div class="card">
+        <div class="card-head"><span>Whisper Approval Queue</span><span class="chip gold" id="queueCount">0</span></div>
+        <div id="queueList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span>Desktop Attention Toast & Presence</span></div>
+        <div id="presenceBox" style="font-size:12px;color:var(--muted);">Click 📷 Presence in the dock to check camera presence & distance.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm gold" id="btnTestToast">🔔 Test Desktop Toast</button>
+          <button class="btn-sm" id="btnExport">Export SHA-256 Bundle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span>Adaptive Hardware & Telemetry</span><button class="btn-sm" id="btnRefreshDoctor">Refresh</button></div>
+        <div id="doctorBox" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="nav-btn exit-immersive" id="btnExitImmersive" style="border-color:var(--gold);background:rgba(8,16,28,0.9);">✕ Exit Fullscreen (Esc)</button>
 
   <div class="mokugyo-loader" id="mokugyoLoader">
     <div class="mokugyo-stage">
       <img class="mokugyo-body" src="/assets/mokugyo.png" alt="" />
       <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" />
     </div>
-    <div id="loaderLabel" style="color:var(--gold);font-weight:600;letter-spacing:0.4px;">Warming Nemotron Streaming Engine...</div>
+    <div id="loaderLabel" style="color:var(--gold);font-weight:700;letter-spacing:0.3px;">Warming NVIDIA Nemotron Streaming Engine...</div>
   </div>
 
   <div class="modal-backdrop" id="installModal">
@@ -376,17 +452,15 @@ STUDIO_HTML = r"""<!DOCTYPE html>
         <img src="/assets/logo.png" style="width:42px;height:42px;object-fit:contain;" />
         <div>
           <div style="font-size:15px;font-weight:700;color:var(--gold);">Install Roshi's Live Chat Studio</div>
-          <div style="font-size:12px;color:var(--muted);">Launch as a native chromeless desktop app on https://roshi.livechat.local/</div>
+          <div style="font-size:12px;color:var(--muted);">Launch as a native desktop app on https://roshi.livechat.local/</div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn" id="btnDismissInstall">Not now</button>
-        <button class="btn gold" id="btnConfirmInstall">Install Desktop App</button>
+        <button class="btn-sm" id="btnDismissInstall">Not now</button>
+        <button class="btn-sm gold" id="btnConfirmInstall">Install Desktop App</button>
       </div>
     </div>
   </div>
-
-  <audio id="aiAudioEl" style="display:none;"></audio>
 
   <script>
     const state = {
@@ -399,10 +473,12 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       hosting: null,
       sse: null,
       speaking: {},
-      earPerkUntil: {},
-      deferredPrompt: null,
+      rigs: {},          // iid -> { ready, meta, images, idleFrom, idleTo, idleStartMs, idleDurMs, nextIdleMs, pathQueue, blinkStartMs, nextBlinkMs, earKey, earStartMs, earDurMs, nextEarMs, curVis, prevVis, visMix, maskCanvas, maskCtx }
       avatarImages: {},
-      micDb: -96,
+      micDbByChannel: {},
+      captionSpeaker: "",
+      captionText: "Ready — click Go Live or type below to start talking.",
+      deferredPrompt: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -416,60 +492,53 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       return data;
     }
 
-    function showLoader(msg) {
-      $("loaderLabel").textContent = msg || "Loading...";
-      $("mokugyoLoader").classList.add("visible");
-    }
+    function showLoader(msg) { $("loaderLabel").textContent = msg || "Loading..."; $("mokugyoLoader").classList.add("visible"); }
     function hideLoader() { $("mokugyoLoader").classList.remove("visible"); }
+    window.closePopovers = () => { $("popMode").classList.remove("open"); $("popVol").classList.remove("open"); };
 
-    // ── Resizable & Collapsible Studio Layout + Theater & Fullscreen ──────
+    // ── Layout Controls (Resizable Splitters + Collapsible Rails + Theater T + Fullscreen F) ──
     function initLayoutControls() {
       const leftRail = $("leftRail"), rightRail = $("rightRail");
       const leftSplit = $("leftSplitter"), rightSplit = $("rightSplitter");
-      const savedL = localStorage.getItem("rlc_left_w");
-      const savedR = localStorage.getItem("rlc_right_w");
+      const savedL = localStorage.getItem("rlc_c_left_w");
+      const savedR = localStorage.getItem("rlc_c_right_w");
       if (savedL) document.documentElement.style.setProperty("--left-w", savedL + "px");
       if (savedR) document.documentElement.style.setProperty("--right-w", savedR + "px");
 
-      function bindSplitter(splitter, varName, storageKey, isRight) {
-        let dragging = false;
-        splitter.addEventListener("mousedown", (e) => { dragging = true; splitter.classList.add("dragging"); e.preventDefault(); });
+      function bindSplitter(splitter, varName, key, isRight) {
+        let drag = false;
+        splitter.addEventListener("mousedown", (e) => { drag = true; splitter.classList.add("dragging"); e.preventDefault(); });
         window.addEventListener("mousemove", (e) => {
-          if (!dragging) return;
-          const w = isRight ? Math.max(230, Math.min(520, window.innerWidth - e.clientX)) : Math.max(220, Math.min(480, e.clientX));
+          if (!drag) return;
+          const w = isRight ? Math.max(240, Math.min(480, window.innerWidth - e.clientX)) : Math.max(220, Math.min(420, e.clientX));
           document.documentElement.style.setProperty(varName, w + "px");
-          localStorage.setItem(storageKey, String(Math.round(w)));
+          localStorage.setItem(key, String(Math.round(w)));
         });
-        window.addEventListener("mouseup", () => { dragging = false; splitter.classList.remove("dragging"); });
+        window.addEventListener("mouseup", () => { drag = false; splitter.classList.remove("dragging"); });
         splitter.addEventListener("dblclick", () => {
-          const def = isRight ? 320 : 295;
+          const def = isRight ? 310 : 280;
           document.documentElement.style.setProperty(varName, def + "px");
-          localStorage.setItem(storageKey, String(def));
+          localStorage.setItem(key, String(def));
         });
       }
-      bindSplitter(leftSplit, "--left-w", "rlc_left_w", false);
-      bindSplitter(rightSplit, "--right-w", "rlc_right_w", true);
+      bindSplitter(leftSplit, "--left-w", "rlc_c_left_w", false);
+      bindSplitter(rightSplit, "--right-w", "rlc_c_right_w", true);
 
-      $("btnToggleLeft").onclick = () => {
+      $("btnRoomsDrawer").onclick = () => {
         leftRail.classList.toggle("collapsed");
         leftSplit.classList.toggle("hidden", leftRail.classList.contains("collapsed"));
+        $("btnRoomsDrawer").classList.toggle("active", !leftRail.classList.contains("collapsed"));
       };
-      $("btnToggleRight").onclick = () => {
-        rightRail.classList.toggle("collapsed");
-        rightSplit.classList.toggle("hidden", rightRail.classList.contains("collapsed"));
-      };
+      $("btnSettingsDrawer").onclick = () => $("settingsDrawer").classList.toggle("open");
       $("btnTheater").onclick = () => {
         document.body.classList.toggle("theater");
         $("btnTheater").classList.toggle("active", document.body.classList.contains("theater"));
       };
-      async function toggleFullscreen() {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          await document.exitFullscreen().catch(() => {});
-        }
+      async function toggleFs() {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => {});
+        else await document.exitFullscreen().catch(() => {});
       }
-      $("btnFullscreen").onclick = toggleFullscreen;
+      $("btnFullscreen").onclick = toggleFs;
       $("btnExitImmersive").onclick = () => document.exitFullscreen().catch(() => {});
       document.addEventListener("fullscreenchange", () => {
         const fs = Boolean(document.fullscreenElement);
@@ -479,44 +548,250 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       document.addEventListener("keydown", (e) => {
         if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target || {}).tagName)) return;
         if (e.key === "t" || e.key === "T") $("btnTheater").click();
-        if (e.key === "f" || e.key === "F") toggleFullscreen();
+        if (e.key === "f" || e.key === "F") toggleFs();
+        if (e.key === "Escape") closePopovers();
       });
     }
 
-    // ── Real-Time 24fps AI Talking-Head Canvas Renderer ───────────────────
+    // ── REAL 20-Pose LivePortrait 3D Neural Rig Loader & Renderer (Anchored, Zero Floating!) ──
+    async function ensureNeuralRigLoaded(iid, rigUrl) {
+      if (!rigUrl || state.rigs[iid]) return;
+      const rig = {
+        ready: false, loading: true, meta: null, images: {},
+        idleFrom: "neutral", idleTo: "neutral", idleStartMs: Date.now(), idleDurMs: 600,
+        nextIdleMs: Date.now() + 2600, pathQueue: [],
+        blinkStartMs: 0, nextBlinkMs: Date.now() + 3000,
+        earKey: "", earStartMs: 0, earDurMs: 280, nextEarMs: Date.now() + 5200,
+        curVis: "vis_sil", prevVis: "vis_sil", visMix: 1.0,
+        maskCanvas: null, maskCtx: null,
+      };
+      state.rigs[iid] = rig;
+      try {
+        const manifest = await api(rigUrl);
+        rig.meta = manifest;
+        const frames = manifest.frames || {};
+        const entries = Object.entries(frames);
+        let loaded = 0;
+        entries.forEach(([key, info]) => {
+          const img = new Image();
+          img.onload = () => {
+            rig.images[key] = img;
+            loaded += 1;
+            if (rig.images.neutral && loaded >= Math.min(8, entries.length)) rig.ready = true;
+          };
+          img.src = `/api/v1/identities/${encodeURIComponent(iid)}/rig/${encodeURIComponent(info.file)}`;
+        });
+      } catch (e) {
+        delete state.rigs[iid];
+      }
+    }
+
+    function selectViseme(rig, level, speaking) {
+      if (!speaking || level.energy < 0.05 || level.open < 0.05) return "vis_sil";
+      const v = String(level.viseme || "").toUpperCase();
+      if (v === "EE" && rig.images.vis_ee) return "vis_ee";
+      if (v === "MM" && rig.images.vis_mm) return "vis_mm";
+      if (level.open >= 0.62 && rig.images.vis_aa_wide) return "vis_aa_wide";
+      if (level.open >= 0.36 && rig.images.vis_aa_mid) return "vis_aa_mid";
+      if ((v === "OH" || level.open >= 0.16) && rig.images.vis_oh) return "vis_oh";
+      return rig.images.vis_mm ? "vis_mm" : "vis_sil";
+    }
+
+    function drawFeatheredMouth(ctx, rig, visImg, w, h, alpha) {
+      if (!visImg || alpha <= 0.01) return;
+      if (!rig.maskCanvas || rig.maskCanvas.width !== w || rig.maskCanvas.height !== h) {
+        rig.maskCanvas = document.createElement("canvas");
+        rig.maskCanvas.width = w; rig.maskCanvas.height = h;
+        rig.maskCtx = rig.maskCanvas.getContext("2d");
+      }
+      const mctx = rig.maskCtx;
+      const sx = w / ((rig.meta && rig.meta.width) || 480);
+      const sy = h / ((rig.meta && rig.meta.height) || 360);
+      const mm = (rig.meta && rig.meta.mouth_mask) || { cx: 240, cy: 235, rx: 85, ry: 58 };
+      const cx = mm.cx * sx, cy = mm.cy * sy, rx = mm.rx * sx, ry = mm.ry * sy;
+      mctx.clearRect(0, 0, w, h);
+      mctx.globalCompositeOperation = "source-over";
+      mctx.globalAlpha = 1.0;
+      mctx.drawImage(visImg, 0, 0, w, h);
+      mctx.globalCompositeOperation = "destination-in";
+      const maxR = Math.max(rx, ry, 40);
+      mctx.save();
+      mctx.translate(cx, cy);
+      mctx.scale(rx / maxR, ry / maxR);
+      const grad = mctx.createRadialGradient(0, 0, maxR * 0.42, 0, 0, maxR * 1.15);
+      grad.addColorStop(0.0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.68, "rgba(255,255,255,0.92)");
+      grad.addColorStop(1.0, "rgba(255,255,255,0)");
+      mctx.fillStyle = grad;
+      mctx.beginPath();
+      mctx.arc(0, 0, maxR * 1.18, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.restore();
+      mctx.globalCompositeOperation = "source-over";
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.drawImage(rig.maskCanvas, 0, 0, w, h);
+      ctx.restore();
+    }
+
+    function renderNeuralRig(ctx, rig, w, h, nowMs, level, speaking) {
+      const imgs = rig.images;
+      const neutral = imgs.neutral;
+      if (!neutral) return false;
+      const curRawT = Math.max(0, Math.min(1, (nowMs - rig.idleStartMs) / Math.max(120, rig.idleDurMs)));
+      if (curRawT >= 1.0) {
+        if (speaking) {
+          rig.pathQueue = [];
+          if (rig.idleTo !== "neutral") {
+            rig.idleFrom = rig.idleTo; rig.idleTo = "neutral"; rig.idleStartMs = nowMs; rig.idleDurMs = 340;
+          }
+        } else if (rig.pathQueue.length > 0) {
+          const next = rig.pathQueue.shift();
+          rig.idleFrom = rig.idleTo; rig.idleTo = imgs[next] ? next : "neutral";
+          rig.idleStartMs = nowMs; rig.idleDurMs = 460;
+          if (!rig.pathQueue.length) rig.nextIdleMs = nowMs + 2800 + Math.floor(Math.random() * 2600);
+        } else if (nowMs >= rig.nextIdleMs) {
+          const paths = [];
+          if (imgs.gaze_left_1 && imgs.gaze_left_2) paths.push(["gaze_left_1", "gaze_left_2", "gaze_left_2", "gaze_left_1", "neutral"]);
+          if (imgs.gaze_right_1 && imgs.gaze_right_2) paths.push(["gaze_right_1", "gaze_right_2", "gaze_right_2", "gaze_right_1", "neutral"]);
+          if (imgs.nod_1 && imgs.nod_2) paths.push(["nod_1", "nod_2", "nod_1", "neutral"]);
+          if (imgs.tilt_left) paths.push(["tilt_left", "tilt_left", "neutral"]);
+          if (imgs.tilt_right) paths.push(["tilt_right", "tilt_right", "neutral"]);
+          if (paths.length) {
+            rig.pathQueue = paths[Math.floor(Math.random() * paths.length)].slice();
+            rig.idleFrom = rig.idleTo; rig.idleTo = rig.pathQueue.shift();
+            rig.idleStartMs = nowMs; rig.idleDurMs = 460;
+          } else {
+            rig.nextIdleMs = nowMs + 3200;
+          }
+        }
+      }
+      const rawT = Math.max(0, Math.min(1, (nowMs - rig.idleStartMs) / Math.max(120, rig.idleDurMs)));
+      const easeT = rawT * rawT * (3 - 2 * rawT);
+
+      // Firmly anchored portrait (no floating around the canvas!)
+      ctx.save();
+      const fromImg = imgs[rig.idleFrom] || neutral;
+      const toImg = imgs[rig.idleTo] || neutral;
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(fromImg, 0, 0, w, h);
+      if (toImg !== fromImg && easeT > 0.005) {
+        ctx.globalAlpha = easeT;
+        ctx.drawImage(toImg, 0, 0, w, h);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Neutral-locked 3-stage 3D neural blink (zero head jump!)
+      const atNeutral = (rig.idleTo === "neutral" && (rig.idleFrom === "neutral" || rawT >= 0.98));
+      if (atNeutral && nowMs >= rig.nextBlinkMs) {
+        rig.blinkStartMs = nowMs;
+        rig.nextBlinkMs = nowMs + 3100 + Math.floor(Math.random() * 3400);
+      }
+      const bEl = rig.blinkStartMs ? (nowMs - rig.blinkStartMs) : 9999;
+      if (atNeutral && bEl >= 0 && bEl < 185 && imgs.blink_closed) {
+        const phase = Math.sin((bEl / 185.0) * Math.PI);
+        if (phase < 0.55 && imgs.blink_half) {
+          ctx.globalAlpha = Math.min(1, phase / 0.55);
+          ctx.drawImage(imgs.blink_half, 0, 0, w, h);
+        } else {
+          if (imgs.blink_half) { ctx.globalAlpha = 1.0; ctx.drawImage(imgs.blink_half, 0, 0, w, h); }
+          ctx.globalAlpha = Math.max(0, Math.min(1, (phase - 0.35) / 0.65));
+          ctx.drawImage(imgs.blink_closed, 0, 0, w, h);
+        }
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Attentive ear-perk / ear-twitch (clipped to upper ear strip)
+      const earKeys = ["ear_twitch_l", "ear_twitch_r", "ear_perk"].filter(k => imgs[k]);
+      if (atNeutral && earKeys.length) {
+        if (nowMs >= rig.nextEarMs) {
+          rig.earKey = earKeys[Math.floor(Math.random() * earKeys.length)];
+          rig.earStartMs = nowMs;
+          rig.earDurMs = rig.earKey === "ear_perk" ? 420 : 240;
+          rig.nextEarMs = nowMs + 5400 + Math.floor(Math.random() * 5500);
+        }
+        const eEl = rig.earStartMs ? (nowMs - rig.earStartMs) : 9999;
+        if (eEl >= 0 && eEl < rig.earDurMs && imgs[rig.earKey]) {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, w, Math.round(h * 0.34)); ctx.clip();
+          ctx.globalAlpha = Math.pow(Math.sin((eEl / rig.earDurMs) * Math.PI), 0.75);
+          ctx.drawImage(imgs[rig.earKey], 0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      // Real 24fps 3D neural viseme lip-sync
+      const targetVis = selectViseme(rig, level, speaking);
+      if (targetVis !== rig.curVis) {
+        rig.prevVis = rig.curVis; rig.curVis = targetVis; rig.visMix = 0.0;
+      }
+      rig.visMix = Math.min(1.0, rig.visMix + 0.42);
+      if (speaking || rig.curVis !== "vis_sil" || rig.visMix < 1.0) {
+        if (imgs[rig.prevVis] && rig.prevVis !== "vis_sil" && rig.visMix < 0.99) {
+          drawFeatheredMouth(ctx, rig, imgs[rig.prevVis], w, h, 1.0 - rig.visMix);
+        }
+        if (imgs[rig.curVis] && rig.curVis !== "vis_sil") {
+          drawFeatheredMouth(ctx, rig, imgs[rig.curVis], w, h, rig.visMix);
+        }
+      }
+      ctx.restore();
+      return true;
+    }
+
     function renderVideoStage() {
       const stage = $("videoStage");
       const rs = state.roomState;
       if (!rs) return;
       const aiParts = (rs.participants || []).filter(p => p.is_ai);
       const list = aiParts.length ? aiParts : [{ identity_id: "ai", display_name: "AI Partner", accent_color: "#d4a853" }];
-      stage.innerHTML = list.map(p => {
+      stage.className = "stage-container" + (list.length === 2 ? " multi-2" : (list.length >= 3 ? " multi-3" : ""));
+
+      const ls = rs.lipsync || {};
+      const gpuBusy = ls.gpu && ls.gpu.discrete_gpu_busy;
+      const tierLabel = ls.recommended_tier === "tier3_discrete_gpu"
+        ? "LivePortrait 3D · RTX GPU"
+        : (ls.recommended_tier === "tier2_igpu_npu"
+            ? `LivePortrait 3D · Intel iGPU${gpuBusy ? " (RTX Busy)" : ""}`
+            : "Portrait Canvas · 0 VRAM");
+
+      stage.innerHTML = list.map((p, idx) => {
         const iid = p.identity_id || "ai";
         return `
-          <div class="avatar-card" id="card-${esc(iid)}">
-            <canvas id="canvas-${esc(iid)}" width="480" height="270"></canvas>
-            <div class="avatar-overlay">
-              <span class="avatar-tag">✦ ${esc(p.display_name)} <span style="color:var(--gold);font-size:10px;">AI</span></span>
-              <div class="meter-bar"><div class="meter-fill" id="meter-${esc(iid)}"></div></div>
-            </div>
+          <div class="hero-frame" id="card-${esc(iid)}">
+            <canvas id="canvas-${esc(iid)}" width="480" height="360"></canvas>
+            <div class="stage-top-badge"><span class="dot cyan"></span>${esc(p.rig_ready ? tierLabel : "Portrait")}</div>
+            ${idx === 0 ? `
+              <div class="caption-ribbon">
+                <div class="caption-speaker">
+                  <span id="capSpeaker">✦ ${esc(state.captionSpeaker || p.display_name)}</span>
+                  <span style="color:var(--cyan);font-size:10px;" id="capStatus">${rs.capturing ? "● LISTENING" : "READY"}</span>
+                </div>
+                <div class="caption-text" id="capText">${esc(state.captionText)}</div>
+              </div>` : `
+              <div class="caption-ribbon" style="padding:5px 10px;">
+                <div class="caption-speaker"><span>✦ ${esc(p.display_name)}</span><span class="chip gold">AI</span></div>
+              </div>`}
           </div>`;
       }).join("");
+
       list.forEach(p => {
         const iid = p.identity_id || "ai";
+        if (p.rig_ready && p.rig_url) ensureNeuralRigLoaded(iid, p.rig_url);
         if (!state.avatarImages[iid] && p.avatar_url) {
           const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.src = p.avatar_url;
           img.onload = () => { state.avatarImages[iid] = img; };
+          img.src = p.avatar_url;
         }
       });
     }
 
-    function animateAvatars() {
-      const now = performance.now() / 1000;
+    function animateStage() {
+      const nowPerf = performance.now() / 1000;
+      const nowMs = Date.now();
       const rs = state.roomState;
       const aiParts = rs ? (rs.participants || []).filter(p => p.is_ai) : [];
-      const list = aiParts.length ? aiParts : [{ identity_id: "ai", display_name: "AI Partner", accent_color: "#d4a853" }];
+      const list = aiParts.length ? aiParts : [{ identity_id: "ai", display_name: "AI Partner" }];
 
       for (const p of list) {
         const iid = p.identity_id || "ai";
@@ -524,97 +799,54 @@ STUDIO_HTML = r"""<!DOCTYPE html>
         if (!canvas) continue;
         const ctx = canvas.getContext("2d");
         const w = canvas.width, h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
 
         const sp = state.speaking[iid];
-        let open = 0, wide = 0, isSpeaking = false;
+        let level = { open: 0, wide: 0.25, energy: 0, viseme: "SIL" };
+        let isSpeaking = false;
         if (sp && sp.visemes && sp.visemes.frames && sp.visemes.frames.length) {
-          const elapsed = now - sp.startPerf;
-          const idx = Math.floor(elapsed * (sp.visemes.fps || 20));
+          const el = nowPerf - sp.startPerf;
+          const idx = Math.floor(el * (sp.visemes.fps || 24));
           if (idx >= 0 && idx < sp.visemes.frames.length) {
-            open = sp.visemes.frames[idx].open || 0;
-            wide = sp.visemes.frames[idx].wide || 0;
+            level = sp.visemes.frames[idx];
             isSpeaking = true;
-          } else if (elapsed > (sp.visemes.duration_sec || 0) + 0.4) {
+          } else if (el > (sp.visemes.duration_sec || 0) + 0.45) {
             delete state.speaking[iid];
           }
         }
         const card = document.getElementById(`card-${iid}`);
         if (card) card.classList.toggle("speaking", isSpeaking);
-        const meter = document.getElementById(`meter-${iid}`);
-        if (meter) {
-          const pct = isSpeaking ? Math.min(100, Math.max(12, Math.round(open * 100))) : Math.max(4, Math.min(100, Math.round((state.micDb + 65) * 2.2)));
-          meter.style.width = pct + "%";
+
+        const rig = state.rigs[iid];
+        if (rig && rig.ready && renderNeuralRig(ctx, rig, w, h, nowMs, level, isSpeaking)) {
+          continue;
         }
-
-        // Background glow
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.6);
-        grad.addColorStop(0, isSpeaking ? "rgba(212,168,83,0.34)" : "rgba(56,189,248,0.18)");
-        grad.addColorStop(1, "#060c18");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        const perk = (state.earPerkUntil[iid] || 0) > now ? -4.5 : 0;
-        const swayX = Math.sin(now * 1.1) * 2.2;
-        const breatheY = Math.sin(now * 1.9) * 1.8 + perk;
+        // Fallback: firmly anchored static portrait (no drifting!)
+        ctx.clearRect(0, 0, w, h);
         const img = state.avatarImages[iid];
         if (img && img.complete && img.naturalWidth > 0) {
-          const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-          const dw = img.naturalWidth * scale;
-          const dh = img.naturalHeight * scale;
-          const dx = (w - dw) / 2 + swayX;
-          const dy = (h - dh) / 2 + breatheY;
-          ctx.drawImage(img, dx, dy, dw, dh);
-
-          // Anatomical jaw-slice animation during speech
-          if (open > 0.04) {
-            const jawDrop = open * 9.5;
-            const mouthY = h * 0.66 + breatheY;
-            ctx.save();
-            ctx.beginPath();
-            ctx.ellipse(w * 0.5 + swayX, mouthY, 22 + wide * 10, 4 + jawDrop, 0, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(22, 10, 14, 0.72)";
-            ctx.fill();
-            ctx.restore();
-          }
-
-          // Smooth curved eyelid blink every ~4.2s
-          const blinkPhase = (now % 4.3);
-          if (blinkPhase > 4.12) {
-            const b = Math.sin(((blinkPhase - 4.12) / 0.18) * Math.PI);
-            ctx.fillStyle = `rgba(14, 22, 36, ${0.42 * b})`;
-            ctx.beginPath();
-            ctx.ellipse(w * 0.41 + swayX, h * 0.43 + breatheY, 16, 6 * b, 0, 0, Math.PI * 2);
-            ctx.ellipse(w * 0.59 + swayX, h * 0.43 + breatheY, 16, 6 * b, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+          const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+          ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
         } else {
-          // Crisp fallback glowing Zen orb avatar
-          ctx.beginPath();
-          ctx.arc(w / 2 + swayX, h / 2 + breatheY, 54 + open * 12, 0, Math.PI * 2);
-          ctx.strokeStyle = isSpeaking ? "#d4a853" : "#38bdf8";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          ctx.fillStyle = "#eef2ff";
-          ctx.font = "700 22px system-ui";
-          ctx.textAlign = "center";
-          ctx.fillText((p.display_name || "AI").slice(0, 12), w / 2, h / 2 + 8);
+          ctx.fillStyle = "#08101c"; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#d4a853"; ctx.font = "700 22px system-ui"; ctx.textAlign = "center";
+          ctx.fillText(p.display_name || "AI", w / 2, h / 2);
         }
       }
-      requestAnimationFrame(animateAvatars);
+      requestAnimationFrame(animateStage);
     }
 
-    // ── Renderers ─────────────────────────────────────────────────────────
-    function renderRooms() {
+    // ── UI Renderers ──────────────────────────────────────────────────────
+    function renderTopAndRooms() {
+      const sel = $("selRoom");
+      sel.innerHTML = state.rooms.map(r => `<option value="${esc(r.room_id)}" ${r.room_id===state.activeRoomId?'selected':''}>${esc(r.title)}</option>`).join("");
       $("roomsList").innerHTML = state.rooms.map(r => `
-        <div class="list-item ${r.room_id === state.activeRoomId ? 'active' : ''}" onclick="selectRoom('${esc(r.room_id)}')">
-          <div class="row-between">
-            <strong style="color:var(--text);">${esc(r.title)}</strong>
-            <span class="badge">${esc(r.status)}</span>
+        <div class="speaker-card ${r.room_id===state.activeRoomId?'active':''}" style="cursor:pointer;" onclick="selectRoom('${esc(r.room_id)}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${esc(r.title)}</strong><span class="chip">${esc(r.status)}</span>
           </div>
           <div style="font-size:11px;color:var(--muted);">${esc(r.audio_mode)} · ${r.utterance_count || 0} turns</div>
-        </div>
-      `).join("") || `<div style="color:var(--muted);">No rooms yet.</div>`;
+        </div>`).join("");
     }
 
     function renderParticipants() {
@@ -623,46 +855,106 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       const parts = rs.participants || [];
       $("participantsList").innerHTML = parts.map(p => {
         const sub = p.is_ai
-          ? `AI · ${p.voice_profile || 'Kokoro'}`
-          : [p.role, p.diar_cluster ? `Cluster ${p.diar_cluster}` : "", p.mic_device_name ? `Mic: ${p.mic_device_name}` : p.source_type].filter(Boolean).join(" · ");
+          ? `AI · ${p.rig_ready ? 'LivePortrait 3D' : 'Portrait'} · ${p.voice_profile || 'Kokoro'}`
+          : [p.role, p.diar_cluster ? `Cluster ${p.diar_cluster}` : "", p.mic_device_name ? p.mic_device_name : p.source_type].filter(Boolean).join(" · ");
+        const vuKey = p.is_ai ? "ai" : (p.mic_device_id ? `mic:${p.mic_device_id}` : "shared_aec_mic");
+        const db = state.micDbByChannel[vuKey] ?? -96;
+        const pct = p.is_ai ? (state.speaking[p.identity_id || "ai"] ? 78 : 6) : Math.max(4, Math.min(100, Math.round((db + 62) * 2.2)));
         return `
-          <div class="list-item">
-            <div class="row-between">
-              <span style="font-weight:700;color:${p.is_ai ? 'var(--gold)' : 'var(--cyan)'};">${esc(p.display_name)}</span>
-              <button class="btn sm" onclick="removeParticipant('${esc(p.participant_id)}')">✕</button>
+          <div class="speaker-card ${p.is_ai ? 'ai' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="color:${p.is_ai ? 'var(--gold)' : 'var(--text)'};">${esc(p.display_name)}</strong>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="chip ${p.is_ai ? 'gold' : 'cyan'}">${esc(p.is_ai ? 'AI' : p.role)}</span>
+                <button class="btn-sm" onclick="removeParticipant('${esc(p.participant_id)}')" title="Remove">✕</button>
+              </div>
             </div>
-            <div style="font-size:11px;color:var(--muted);">${esc(sub)}</div>
+            <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sub)}</div>
+            <div class="vu-track"><div class="vu-fill" style="width:${pct}%;"></div></div>
           </div>`;
-      }).join("") || `<div style="color:var(--muted);">Add people or start talking to auto-detect speakers via Nemotron.</div>`;
+      }).join("") || `<div style="color:var(--muted);font-size:12px;">Talk into the mic or click + Add to bind mics/speakers.</div>`;
     }
 
     function renderIdentities() {
       $("identitiesList").innerHTML = state.identities.map(id => `
-        <div class="list-item">
-          <div class="row-between">
-            <strong>${esc(id.display_name)}</strong>
-            <span class="badge">${id.avatar_exists ? 'Portrait Ready' : 'Orb'}</span>
+        <div class="speaker-card ai">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${esc(id.display_name)}</strong><span class="chip gold">${id.avatar_exists ? 'Ready' : 'Orb'}</span>
           </div>
-          <div style="font-size:11px;color:var(--muted);">${esc(id.voice_profile || id.kokoro_voice || 'af_heart')} · ${esc(id.video_mode)}</div>
-        </div>
-      `).join("") || `<div style="color:var(--muted);">Click Sync Meet to import your AI portraits & voices.</div>`;
+          <div style="font-size:11px;color:var(--muted);">${esc(id.voice_profile || id.kokoro_voice)}</div>
+        </div>`).join("");
     }
 
-    function renderControls() {
+    function renderControlsAndTelemetry() {
       const rs = state.roomState;
       if (!rs) return;
       const r = rs.room;
       $("selAudioMode").value = r.audio_mode;
       $("selAiMode").value = r.ai_mode;
       $("selBrainMode").value = r.voice_brain_mode;
-      $("btnAec").textContent = `AEC: ${r.aec_enabled ? 'ON' : 'OFF'}`;
-      $("btnAec").classList.toggle("active", Boolean(r.aec_enabled));
-      $("btnRadio").textContent = `Radio 10s: ${r.radio_mode ? 'ON' : 'OFF'}`;
-      $("btnRadio").classList.toggle("active", Boolean(r.radio_mode));
-      const capBtn = $("btnCaptureToggle");
-      capBtn.textContent = rs.capturing ? "⏹ Stop Live Mic" : "🎙 Start Live Mic";
-      capBtn.classList.toggle("danger", Boolean(rs.capturing));
-      capBtn.classList.toggle("gold", !rs.capturing);
+      $("btnAec").textContent = `Hardware AEC: ${r.aec_enabled ? 'ON' : 'OFF'}`;
+      $("btnRadio").textContent = `Radio 10s Pause: ${r.radio_mode ? 'ON' : 'OFF'}`;
+
+      const aShort = { hybrid: "Hybrid", shared_mic_diarized: "Diarized", multi_mic_per_person: "Multi-Mic" }[r.audio_mode] || r.audio_mode;
+      const aiShort = { live_conversational: "Full-Duplex", wake_word_or_direct: "Wake-Word", whisper_approval: "Whisper", listen_and_transcribe: "Scribe" }[r.ai_mode] || r.ai_mode;
+      $("btnModePop").textContent = `${aShort} · ${aiShort} ▾`;
+
+      const goBtn = $("btnCaptureToggle");
+      goBtn.textContent = rs.capturing ? "● Listening (Stop)" : "🎙 Go Live";
+      goBtn.classList.toggle("live", Boolean(rs.capturing));
+
+      // Header Status Pills
+      const nemo = rs.nemotron || {};
+      $("pillNemo").innerHTML = `<span class="dot ${nemo.ready ? 'ok' : ''}"></span>${nemo.worker_running ? 'Nemotron Warm' : (nemo.ready ? 'Nemotron Ready' : 'Nemotron Missing')}`;
+
+      const ls = rs.lipsync || {};
+      const gpuBusy = ls.gpu && ls.gpu.discrete_gpu_busy;
+      const lsText = ls.recommended_tier === "tier3_discrete_gpu"
+        ? "LivePortrait 3D · RTX GPU"
+        : (ls.recommended_tier === "tier2_igpu_npu"
+            ? `LivePortrait 3D · Intel iGPU / Auto-RTX`
+            : "Portrait Canvas · 0 VRAM");
+      $("pillLipsync").innerHTML = `<span class="dot cyan"></span>${lsText}`;
+
+      // Volume sync
+      const vol = rs.volume || {};
+      if (vol.system && vol.system.ok) {
+        $("rngSysVol").value = vol.system.volume_pct;
+        $("lblSysVol").textContent = vol.system.volume_pct + "%";
+        $("btnVolPop").textContent = `🔊 ${vol.system.volume_pct}%`;
+      }
+      if (vol.ai_volume_pct) {
+        $("rngAiVol").value = vol.ai_volume_pct;
+        $("lblAiVol").textContent = vol.ai_volume_pct + "%";
+      }
+
+      // Queue badge
+      const qLen = (rs.speech_queue || []).length;
+      $("queueCount").textContent = String(qLen);
+      $("hdrQueueBadge").textContent = String(qLen);
+      $("hdrQueueBadge").style.display = qLen > 0 ? "inline-block" : "none";
+      $("queueList").innerHTML = (rs.speech_queue || []).map(q => `
+        <div class="speaker-card ai">
+          <div style="display:flex;justify-content:space-between;"><strong>${esc(q.speaker_name)}</strong><span class="chip">${esc(q.owner_agent || 'brain')}</span></div>
+          <div style="font-size:12px;">${esc(q.text)}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm gold" onclick="approveQueue('${esc(q.item_id)}')">Approve & Speak</button>
+            <button class="btn-sm" onclick="dismissQueue('${esc(q.item_id)}')">Dismiss</button>
+          </div>
+        </div>`).join("") || `<div style="color:var(--muted);font-size:12px;">No pending whispered replies.</div>`;
+
+      // Hardware telemetry drawer
+      const d = state.doctor;
+      if (d) {
+        const g = (d.lipsync && d.lipsync.gpu) || {};
+        $("doctorBox").innerHTML = `
+          <div><strong>Nemotron ASR+Diar:</strong> <span style="color:var(--green);">${d.nemotron?.worker_running ? 'WARM ON GPU' : (d.nemotron?.ready ? 'READY' : 'MISSING')}</span></div>
+          <div><strong>RTX GPU:</strong> ${g.available ? `${g.best_utilization_pct}% util · ${g.best_free_vram_mb} MB free (${g.discrete_gpu_busy ? 'Auto → iGPU' : 'RTX Active'})` : 'Not detected'}</div>
+          <div><strong>Intel iGPU / NPU:</strong> ${d.lipsync?.igpu_npu?.igpu_name || 'N/A'} · ${d.lipsync?.igpu_npu?.npu_name || ''}</div>
+          <div><strong>Windows AEC:</strong> ${d.aec_supported ? 'SUPPORTED' : 'STANDARD'} · Mics: ${(d.audio_devices?.inputs || []).length}</div>
+          <div><strong>Voice Brain:</strong> ${d.voice_brain?.openvino_venv_ready ? 'OpenVINO iGPU/NPU Ready' : 'Model Manager / MCP'}</div>
+          <div><strong>Speech / Board:</strong> ${d.ecosystem?.speech_daemon?.online ? 'Speech ON' : 'Speech OFF'} · ${d.ecosystem?.agent_board?.online ? 'Board ON' : 'Board OFF'}</div>`;
+      }
     }
 
     function renderTranscript() {
@@ -670,64 +962,35 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       if (!rs) return;
       const list = $("transcriptList");
       const utts = rs.utterances || [];
+      if (utts.length) {
+        const last = utts[utts.length - 1];
+        state.captionSpeaker = last.speaker_name;
+        state.captionText = last.text;
+        if ($("capSpeaker")) $("capSpeaker").textContent = `✦ ${state.captionSpeaker}`;
+        if ($("capText")) $("capText").textContent = state.captionText;
+      }
       list.innerHTML = utts.map(u => {
         const ts = (u.started_at || "").slice(11, 19);
-        const cluster = u.raw_diar_cluster ? `<span class="badge">${esc(u.raw_diar_cluster)}</span>` : "";
-        const relabelBtn = !u.is_ai ? `<button class="btn sm" onclick="promptRelabel('${esc(u.utterance_id)}','${esc(u.raw_diar_cluster || '')}','${esc(u.speaker_name)}')">Rename</button>` : "";
+        const cl = u.raw_diar_cluster ? `<span class="chip">${esc(u.raw_diar_cluster)}</span>` : "";
+        const actionBtn = u.is_ai
+          ? `<button class="btn-sm" onclick="repeatSpeech()">↻ Repeat</button>`
+          : `<button class="btn-sm" onclick="promptRelabel('${esc(u.utterance_id)}','${esc(u.raw_diar_cluster || '')}','${esc(u.speaker_name)}')">Rename</button>`;
         return `
           <div class="turn ${u.is_ai ? 'ai' : ''}">
             <div class="turn-head">
-              <div class="turn-speaker">
+              <div class="turn-who">
                 <span>${esc(u.speaker_name)}</span>
-                <span class="badge">${esc(u.speaker_role)}</span>
-                ${cluster}
-                <span class="badge">${esc(u.source_channel)}</span>
+                <span class="chip ${u.is_ai ? 'gold' : 'cyan'}">${esc(u.is_ai ? 'AI' : u.speaker_role)}</span>
+                ${cl}
               </div>
-              <div style="display:flex;align-items:center;gap:6px;color:var(--muted);">
-                <span>${esc(ts)}</span>
-                ${relabelBtn}
+              <div style="display:flex;align-items:center;gap:8px;color:var(--muted);">
+                <span>${esc(ts)}</span>${actionBtn}
               </div>
             </div>
-            <div class="turn-text">${esc(u.text)}</div>
+            <div class="turn-body">${esc(u.text)}</div>
           </div>`;
-      }).join("") || `<div style="color:var(--muted);padding:16px;text-align:center;">Click <strong>Start Live Mic</strong> or type below to start your bidirectional Nemotron diarized room.</div>`;
+      }).join("") || `<div style="text-align:center;color:var(--muted);padding:20px;">Click <strong>🎙 Go Live</strong> below to start full-duplex Nemotron diarized conversation.</div>`;
       list.scrollTop = list.scrollHeight;
-    }
-
-    function renderQueue() {
-      const rs = state.roomState;
-      const items = (rs && rs.speech_queue) || [];
-      $("queueCount").textContent = String(items.length);
-      $("queueList").innerHTML = items.map(q => `
-        <div class="list-item">
-          <div class="row-between">
-            <strong style="color:var(--gold);">${esc(q.speaker_name)}</strong>
-            <span class="badge">${esc(q.owner_agent || 'brain')}</span>
-          </div>
-          <div style="font-size:12px;">${esc(q.text)}</div>
-          <div style="display:flex;gap:6px;margin-top:4px;">
-            <button class="btn sm gold" onclick="approveQueue('${esc(q.item_id)}')">Approve & Speak</button>
-            <button class="btn sm" onclick="dismissQueue('${esc(q.item_id)}')">Dismiss</button>
-          </div>
-        </div>
-      `).join("") || `<div style="color:var(--muted);font-size:12px;">No pending whispered replies.</div>`;
-    }
-
-    function renderDoctor() {
-      const d = state.doctor;
-      if (!d) return;
-      const n = d.nemotron || {};
-      const ls = d.lipsync || {};
-      const br = d.voice_brain || {};
-      const eco = d.ecosystem || {};
-      $("doctorBox").innerHTML = `
-        <div><strong>Nemotron ASR+Diar:</strong> <span style="color:${n.ready ? 'var(--green)' : 'var(--rose)'};">${n.ready ? (n.worker_running ? 'WARM ON GPU' : 'READY') : 'MISSING'}</span></div>
-        <div><strong>Windows AEC:</strong> <span style="color:${d.aec_supported ? 'var(--green)' : 'var(--muted)'};">${d.aec_supported ? 'SUPPORTED' : 'STANDARD MIC'}</span> · Mics: ${(d.audio_devices?.inputs || []).length}</div>
-        <div><strong>3-Tier Video:</strong> <span style="color:var(--cyan);">${esc(ls.recommended_tier || 'tier1_no_gpu')}</span></div>
-        <div><strong>Voice Brain:</strong> <span style="color:${br.openvino_venv_ready ? 'var(--green)' : 'var(--gold)'};">${br.openvino_venv_ready ? 'OpenVINO iGPU/NPU Ready' : 'Model Manager / MCP'}</span></div>
-        <div><strong>Speech Daemon:</strong> <span style="color:${eco.speech_daemon?.online ? 'var(--green)' : 'var(--rose)'};">${eco.speech_daemon?.online ? 'ONLINE' : 'OFFLINE'}</span></div>
-        <div><strong>Agent Board:</strong> <span style="color:${eco.agent_board?.online ? 'var(--green)' : 'var(--muted)'};">${eco.agent_board?.online ? 'ONLINE' : 'OFFLINE'}</span></div>
-      `;
     }
 
     async function refreshHostingAndLan() {
@@ -735,12 +998,12 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       state.hosting = h;
       const isLan = h.mode === "intranet";
       $("hostingLabel").textContent = isLan ? "INTRANET (LAN)" : "LOCAL ONLY";
-      $("hostingDot").className = "dot " + (isLan ? "ok" : "");
+      $("hostingDot").className = "dot " + (isLan ? "ok" : "gold");
       $("lanBadge").textContent = isLan ? "ACTIVE" : "OFF";
       if (!isLan) {
         $("lanShareArea").innerHTML = `
-          <div style="color:var(--muted);font-size:12px;">Enable Intranet (LAN) so phones, tablets, or laptops can scan a QR code and join this live room.</div>
-          <button class="btn gold" onclick="toggleHostingMode()">Enable Intranet LAN Join</button>`;
+          <div style="font-size:12px;color:var(--muted);">Turn on LAN QR so phones, tablets, or laptops on your Wi-Fi can join with their own mic & live captions.</div>
+          <button class="btn-sm gold" style="padding:8px;" onclick="toggleHostingMode()">Enable LAN QR Join</button>`;
         return;
       }
       try {
@@ -749,112 +1012,96 @@ STUDIO_HTML = r"""<!DOCTYPE html>
         const joinUrl = pairUrl ? pairUrl.replace("/#pair=", "/join#pair=") : "";
         $("lanShareArea").innerHTML = `
           <div class="qr-box">${share.qr_svg || ''}</div>
-          <div style="font-size:11px;color:var(--muted);word-break:break-all;">Scan on phone/laptop to join live room:<br/><strong style="color:var(--cyan);">${esc((share.mdns_host || share.ip_url || '').replace(/#pair=.*/, '/join'))}</strong></div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn sm" onclick="navigator.clipboard.writeText('${esc(joinUrl)}')">Copy Join Link</button>
-            <button class="btn sm danger" onclick="toggleHostingMode()">Disable LAN</button>
+          <div style="font-size:11px;color:var(--muted);text-align:center;">Scan on phone or tablet to join room</div>
+          <div style="display:flex;gap:6px;justify-content:center;">
+            <button class="btn-sm" onclick="navigator.clipboard.writeText('${esc(joinUrl)}')">Copy Link</button>
+            <button class="btn-sm" onclick="toggleHostingMode()">Disable LAN</button>
           </div>`;
-      } catch (e) {
-        $("lanShareArea").innerHTML = `<div style="color:var(--muted);">LAN active (open from host to view QR).</div>`;
+      } catch {
+        $("lanShareArea").innerHTML = `<div style="font-size:12px;color:var(--muted);">LAN active.</div>`;
       }
     }
 
-    async function toggleHostingMode() {
-      const next = (state.hosting && state.hosting.mode === "intranet") ? "local_only" : "intranet";
-      await api("/api/v1/hosting", { method: "POST", body: JSON.stringify({ mode: next, require_auth: true }) });
-      await refreshHostingAndLan();
-    }
-
-    // ── SSE Event Subscription ────────────────────────────────────────────
-    function connectRoomSse(roomId) {
+    // ── SSE Real-Time Events ──────────────────────────────────────────────
+    function connectSse(roomId) {
       if (state.sse) { state.sse.close(); state.sse = null; }
       const es = new EventSource(`/api/v1/rooms/${encodeURIComponent(roomId)}/events`);
       state.sse = es;
       es.onmessage = (ev) => {
         try {
-          const pkt = JSON.parse(ev.data);
-          handleRoomEvent(pkt);
+          const { event, data } = JSON.parse(ev.data);
+          if (event === "audio_level") {
+            state.micDbByChannel[data.channel || "shared_aec_mic"] = data.db ?? -96;
+            renderParticipants();
+          } else if (event === "ear_perk") {
+            Object.values(state.rigs).forEach(r => { if (r.images.ear_perk) { r.earKey = "ear_perk"; r.earStartMs = Date.now(); r.earDurMs = 450; } });
+          } else if (event === "utterance_partial") {
+            if ($("capSpeaker")) $("capSpeaker").textContent = `🎙 ${data.speaker || 'Listening...'}`;
+            if ($("capText")) $("capText").textContent = data.text || "";
+          } else if (event === "utterance_final" && data.utterance && state.roomState) {
+            state.roomState.utterances.push(data.utterance);
+            renderTranscript();
+          } else if (event === "ai_speaking") {
+            const iid = data.identity_id || "ai";
+            state.speaking[iid] = { ...data, startPerf: performance.now() / 1000 };
+            if ($("capSpeaker")) $("capSpeaker").textContent = `✦ ${data.speaker_name || 'AI'}`;
+            if ($("capText")) $("capText").textContent = data.text || "";
+          } else if (event === "ai_stopped") {
+            delete state.speaking[data.identity_id || "ai"];
+          } else if (["room_updated", "queue_update", "capture_started", "capture_stopped"].includes(event)) {
+            if (state.activeRoomId) loadRoom(state.activeRoomId, false);
+          }
         } catch {}
       };
     }
 
-    function handleRoomEvent(pkt) {
-      const { event, data } = pkt;
-      if (event === "audio_level") {
-        state.micDb = data.db ?? -96;
-      } else if (event === "ear_perk") {
-        const rs = state.roomState;
-        ((rs && rs.participants) || []).filter(p => p.is_ai).forEach(p => {
-          state.earPerkUntil[p.identity_id || "ai"] = performance.now() / 1000 + 1.2;
-        });
-      } else if (event === "utterance_partial") {
-        $("partialText").textContent = `${data.speaker || 'Room'}: ${data.text || ''}`;
-        $("partialBanner").classList.add("visible");
-      } else if (event === "utterance_final") {
-        $("partialBanner").classList.remove("visible");
-        if (state.roomState && data.utterance) {
-          state.roomState.utterances.push(data.utterance);
-          renderTranscript();
-        }
-      } else if (event === "ai_speaking") {
-        const iid = data.identity_id || "ai";
-        state.speaking[iid] = { ...data, startPerf: performance.now() / 1000 };
-      } else if (event === "ai_stopped") {
-        const iid = data.identity_id || "ai";
-        delete state.speaking[iid];
-      } else if (event === "queue_update" || event === "room_updated" || event === "capture_started" || event === "capture_stopped") {
-        if (state.activeRoomId) loadRoom(state.activeRoomId, false);
-      }
-    }
-
-    // ── Room Actions ──────────────────────────────────────────────────────
+    // ── Data Loading & Actions ────────────────────────────────────────────
     async function loadAll() {
       const [roomsRes, devRes, idRes, docRes] = await Promise.all([
-        api("/api/v1/rooms"),
-        api("/api/v1/devices"),
-        api("/api/v1/identities"),
-        api("/api/v1/doctor"),
+        api("/api/v1/rooms"), api("/api/v1/devices"), api("/api/v1/identities"), api("/api/v1/doctor"),
       ]);
       state.rooms = roomsRes.rooms || [];
       state.devices = devRes;
       state.identities = idRes.identities || [];
       state.doctor = docRes;
-      renderRooms();
+      renderTopAndRooms();
       renderIdentities();
-      renderDoctor();
-      if (!state.activeRoomId && state.rooms.length) {
-        await selectRoom(state.rooms[0].room_id);
-      }
+      if (!state.activeRoomId && state.rooms.length) await selectRoom(state.rooms[0].room_id);
+      else if (state.activeRoomId) await loadRoom(state.activeRoomId, false);
       await refreshHostingAndLan();
     }
 
-    async function selectRoom(roomId) {
-      state.activeRoomId = roomId;
-      renderRooms();
-      await loadRoom(roomId, true);
+    async function selectRoom(rid) {
+      state.activeRoomId = rid;
+      renderTopAndRooms();
+      await loadRoom(rid, true);
     }
 
-    async function loadRoom(roomId, reconnectSse = false) {
-      state.roomState = await api(`/api/v1/rooms/${encodeURIComponent(roomId)}`);
+    async function loadRoom(rid, reconnectSse = false) {
+      state.roomState = await api(`/api/v1/rooms/${encodeURIComponent(rid)}`);
       renderVideoStage();
       renderParticipants();
-      renderControls();
+      renderControlsAndTelemetry();
       renderTranscript();
-      renderQueue();
-      if (reconnectSse) connectRoomSse(roomId);
+      if (reconnectSse) connectSse(rid);
     }
 
     async function patchControls(patch) {
       if (!state.activeRoomId) return;
-      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}`, {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      });
+      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}`, { method: "PATCH", body: JSON.stringify(patch) });
       await loadRoom(state.activeRoomId, false);
     }
 
     window.selectRoom = selectRoom;
-    window.toggleHostingMode = toggleHostingMode;
+    window.toggleHostingMode = async () => {
+      const next = (state.hosting && state.hosting.mode === "intranet") ? "local_only" : "intranet";
+      await api("/api/v1/hosting", { method: "POST", body: JSON.stringify({ mode: next, require_auth: true }) });
+      await refreshHostingAndLan();
+    };
+    window.repeatSpeech = async () => {
+      if (!state.activeRoomId) return;
+      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/repeat`, { method: "POST", body: JSON.stringify({ boost_volume: false }) }).catch(e => alert(e.message));
+    };
     window.removeParticipant = async (pid) => {
       await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/participants/${encodeURIComponent(pid)}`, { method: "DELETE" });
       await loadRoom(state.activeRoomId, false);
@@ -868,15 +1115,83 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       });
       await loadRoom(state.activeRoomId, false);
     };
-    window.approveQueue = async (itemId) => {
-      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/queue/${encodeURIComponent(itemId)}/approve`, { method: "POST", body: "{}" });
-    };
-    window.dismissQueue = async (itemId) => {
-      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/queue/${encodeURIComponent(itemId)}/dismiss`, { method: "POST", body: "{}" });
+    window.approveQueue = async (id) => api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/queue/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+    window.dismissQueue = async (id) => { await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/queue/${encodeURIComponent(id)}/dismiss`, { method: "POST", body: "{}" }); await loadRoom(state.activeRoomId, false); };
+
+    // ── Event Wiring ──────────────────────────────────────────────────────
+    $("selRoom").onchange = (e) => selectRoom(e.target.value);
+    $("pillHosting").onclick = toggleHostingMode;
+    $("btnModePop").onclick = () => { $("popVol").classList.remove("open"); $("popMode").classList.toggle("open"); };
+    $("btnVolPop").onclick = () => { $("popMode").classList.remove("open"); $("popVol").classList.toggle("open"); };
+    $("btnRepeat").onclick = () => window.repeatSpeech();
+    $("btnBargeStop").onclick = () => api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/stop-speaking`, { method: "POST", body: "{}" });
+
+    $("btnCaptureToggle").onclick = async () => {
+      if (!state.activeRoomId) return;
+      if (state.roomState && state.roomState.capturing) {
+        await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/capture/stop`, { method: "POST", body: "{}" });
+      } else {
+        showLoader("Warming NVIDIA Nemotron ASR + Diarization & Hardware AEC...");
+        try {
+          await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/capture/start`, { method: "POST", body: "{}" });
+        } catch (err) { alert("Could not start capture: " + err.message); }
+        finally { hideLoader(); }
+      }
       await loadRoom(state.activeRoomId, false);
     };
 
-    // ── Event Bindings ────────────────────────────────────────────────────
+    $("selAudioMode").onchange = (e) => patchControls({ audio_mode: e.target.value });
+    $("selAiMode").onchange = (e) => patchControls({ ai_mode: e.target.value });
+    $("selBrainMode").onchange = (e) => patchControls({ voice_brain_mode: e.target.value });
+    $("btnAec").onclick = () => patchControls({ aec_enabled: !state.roomState.room.aec_enabled });
+    $("btnRadio").onclick = () => patchControls({ radio_mode: !state.roomState.room.radio_mode });
+
+    $("rngSysVol").oninput = (e) => { $("lblSysVol").textContent = e.target.value + "%"; $("btnVolPop").textContent = `🔊 ${e.target.value}%`; };
+    $("rngSysVol").onchange = (e) => api("/api/v1/volume", { method: "POST", body: JSON.stringify({ system_volume_pct: Number(e.target.value) }) });
+    $("rngAiVol").oninput = (e) => { $("lblAiVol").textContent = e.target.value + "%"; };
+    $("rngAiVol").onchange = (e) => api("/api/v1/volume", { method: "POST", body: JSON.stringify({ ai_volume_pct: Number(e.target.value) }) });
+
+    $("btnPresenceCheck").onclick = async () => {
+      $("btnPresenceCheck").textContent = "📷 Checking...";
+      try {
+        const res = await api("/api/v1/presence/check", { method: "POST", body: JSON.stringify({ wake: true }) });
+        const summary = res.ok
+          ? `${res.present ? 'Present' : 'Away'} · ${res.face_count} face(s) · Distance: ${res.distance_estimate} · Suggested Vol: ${res.suggested_volume_pct}%`
+          : (res.hint || "Camera presence service offline");
+        $("presenceBox").textContent = summary;
+        if ($("capSpeaker")) $("capSpeaker").textContent = "📷 Camera Presence";
+        if ($("capText")) $("capText").textContent = summary;
+      } finally {
+        $("btnPresenceCheck").textContent = "📷 Presence";
+      }
+    };
+
+    $("btnTestToast").onclick = () => api("/api/v1/attention/toast", {
+      method: "POST",
+      body: JSON.stringify({ room_id: state.activeRoomId, prompt_text: "Hey! Got a moment to talk in Live Chat?", speak_aloud: false }),
+    });
+
+    $("btnSpeakAsAi").onclick = async () => {
+      closePopovers();
+      const txt = $("msgInput").value.trim() || "Hello! LivePortrait 3D lip-sync and adaptive audio are calibrated and ready whenever you want to talk.";
+      $("msgInput").value = "";
+      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/speak`, {
+        method: "POST", body: JSON.stringify({ text: txt, confirm_speak: true, dry_run: false }),
+      });
+    };
+
+    async function sendTextMsg() {
+      const text = $("msgInput").value.trim();
+      if (!text || !state.activeRoomId) return;
+      $("msgInput").value = "";
+      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/message`, {
+        method: "POST",
+        body: JSON.stringify({ text, speaker_name: $("msgSpeaker").value.trim() || "Host", speaker_role: "host" }),
+      });
+    }
+    $("btnSendMsg").onclick = sendTextMsg;
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTextMsg(); });
+
     $("btnNewRoom").onclick = async () => {
       const title = prompt("New Live Room Title:", "Multi-Person Sanctuary Room");
       if (!title) return;
@@ -889,13 +1204,12 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       if (!name) return;
       const role = prompt("Role (host / participant / moderator / supervisor):", "participant") || "participant";
       const mics = (state.devices.inputs || []).map(d => `${d.device_id}: ${d.name}`).join("\n");
-      const micId = prompt(`Optional dedicated physical mic device ID (leave blank for shared diarized mic):\n${mics}`, "") || "";
+      const micId = prompt(`Optional dedicated mic device ID (leave blank for shared AEC diarized mic):\n${mics}`, "") || "";
       const micObj = (state.devices.inputs || []).find(d => String(d.device_id) === micId.trim());
       await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/participants`, {
         method: "POST",
         body: JSON.stringify({
-          display_name: name.trim(),
-          role: role.trim(),
+          display_name: name.trim(), role: role.trim(),
           source_type: micObj ? "dedicated_mic" : "shared_mic",
           mic_device_id: micObj ? String(micObj.device_id) : "",
           mic_device_name: micObj ? micObj.name : "",
@@ -903,93 +1217,32 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       });
       await loadRoom(state.activeRoomId, false);
     };
-    $("btnSyncMeet").onclick = async () => {
-      await api("/api/v1/identities/sync-meet", { method: "POST", body: "{}" });
-      await loadAll();
-    };
-    $("btnCaptureToggle").onclick = async () => {
-      if (!state.activeRoomId) return;
-      if (state.roomState && state.roomState.capturing) {
-        await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/capture/stop`, { method: "POST", body: "{}" });
-      } else {
-        showLoader("Warming NVIDIA Nemotron ASR + Diarization & Hardware AEC...");
-        try {
-          await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/capture/start`, { method: "POST", body: "{}" });
-        } catch (err) {
-          alert("Could not start capture: " + err.message);
-        } finally {
-          hideLoader();
-        }
-      }
-      await loadRoom(state.activeRoomId, false);
-    };
-    $("btnBargeStop").onclick = () => api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/stop-speaking`, { method: "POST", body: "{}" });
-    $("selAudioMode").onchange = (e) => patchControls({ audio_mode: e.target.value });
-    $("selAiMode").onchange = (e) => patchControls({ ai_mode: e.target.value });
-    $("selBrainMode").onchange = (e) => patchControls({ voice_brain_mode: e.target.value });
-    $("btnAec").onclick = () => patchControls({ aec_enabled: !state.roomState.room.aec_enabled });
-    $("btnRadio").onclick = () => patchControls({ radio_mode: !state.roomState.room.radio_mode });
-    $("btnHostingMode").onclick = toggleHostingMode;
+    $("btnSyncMeet").onclick = async () => { await api("/api/v1/identities/sync-meet", { method: "POST", body: "{}" }); await loadAll(); };
     $("btnRefreshDoctor").onclick = loadAll;
     $("btnExport").onclick = async () => {
       const res = await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/export`, { method: "POST", body: "{}" });
       alert(`Exported SHA-256 verified bundle:\n${res.bundle_dir}`);
     };
-    async function sendTextMsg() {
-      const text = $("msgInput").value.trim();
-      if (!text || !state.activeRoomId) return;
-      $("msgInput").value = "";
-      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/message`, {
-        method: "POST",
-        body: JSON.stringify({ text, speaker_name: $("msgSpeaker").value.trim() || "Host", speaker_role: "host" }),
-      });
-    }
-    $("btnSendMsg").onclick = sendTextMsg;
-    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendTextMsg(); });
-    $("btnAiSpeakPrompt").onclick = async () => {
-      const text = $("msgInput").value.trim();
-      if (!text || !state.activeRoomId) return;
-      $("msgInput").value = "";
-      await api(`/api/v1/rooms/${encodeURIComponent(state.activeRoomId)}/speak`, {
-        method: "POST",
-        body: JSON.stringify({ text, confirm_speak: true, dry_run: false }),
-      });
-    };
 
-    // ── Origin-Guarded PWA Install Prompt ─────────────────────────────────
-    const isCanonicalOrigin = window.location.protocol === "https:" && window.location.hostname.toLowerCase() === "roshi.livechat.local";
-    if (isCanonicalOrigin && "serviceWorker" in navigator) {
+    // Origin-Guarded PWA Install
+    const isCanonical = window.location.protocol === "https:" && window.location.hostname.toLowerCase() === "roshi.livechat.local";
+    if (isCanonical && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        state.deferredPrompt = e;
-        $("btnInstallApp").style.display = "inline-flex";
-      });
-      api("/api/v1/app/status").then(st => {
-        if (!st.installed && !st.dismissed) {
-          $("btnInstallApp").style.display = "inline-flex";
-          $("installModal").classList.add("visible");
-        }
-      }).catch(() => {});
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); state.deferredPrompt = e; $("btnInstallApp").style.display = "inline-flex"; });
+      api("/api/v1/app/status").then(st => { if (!st.installed && !st.dismissed) { $("btnInstallApp").style.display = "inline-flex"; } }).catch(() => {});
     }
     $("btnInstallApp").onclick = () => $("installModal").classList.add("visible");
-    $("btnDismissInstall").onclick = async () => {
-      $("installModal").classList.remove("visible");
-      await api("/api/v1/app/dismiss-install", { method: "POST", body: "{}" }).catch(() => {});
-    };
+    $("btnDismissInstall").onclick = async () => { $("installModal").classList.remove("visible"); await api("/api/v1/app/dismiss-install", { method: "POST", body: "{}" }).catch(() => {}); };
     $("btnConfirmInstall").onclick = async () => {
       $("installModal").classList.remove("visible");
-      if (state.deferredPrompt) {
-        state.deferredPrompt.prompt();
-        state.deferredPrompt = null;
-      }
+      if (state.deferredPrompt) { state.deferredPrompt.prompt(); state.deferredPrompt = null; }
       await api("/api/v1/app/install", { method: "POST", body: "{}" }).catch(() => {});
       $("btnInstallApp").style.display = "none";
     };
 
     initLayoutControls();
     loadAll();
-    requestAnimationFrame(animateAvatars);
+    requestAnimationFrame(animateStage);
   </script>
 </body>
 </html>
@@ -1002,11 +1255,11 @@ LAN_JOIN_HTML = r"""<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Join Roshi Live Chat Room</title>
   <style>
-    body { margin:0; background:#08101c; color:#eef2ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:14px; }
+    body { margin:0; background:#070e19; color:#eef4ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:14px; }
     .wrap { max-width:540px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
     .card { background:#101d33; border:1px solid rgba(212,168,83,0.28); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; }
     h2 { margin:0; color:#d4a853; font-size:17px; }
-    input, select, button { border-radius:10px; padding:10px 12px; font-size:15px; border:1px solid rgba(148,163,184,0.25); background:#0a1322; color:#eef2ff; }
+    input, select, button { border-radius:10px; padding:10px 12px; font-size:15px; border:1px solid rgba(148,163,184,0.25); background:#0a1322; color:#eef4ff; }
     button { background:rgba(212,168,83,0.22); border-color:#d4a853; color:#fef3c7; font-weight:700; cursor:pointer; }
     button.recording { background:rgba(251,113,133,0.28); border-color:#fb7185; color:#ffe4e6; }
     #log { max-height:42vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }

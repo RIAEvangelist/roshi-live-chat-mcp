@@ -210,3 +210,22 @@ def test_dashboard_http_server_health_and_rooms(monkeypatch: pytest.MonkeyPatch,
     finally:
         dashboard.stop_dashboard_server()
         dashboard._GLOBAL_MANAGER = None
+
+
+def test_voice_commands_and_viseme_labels(tmp_path: Path) -> None:
+    from live_chat_mcp.presence_and_volume import detect_room_voice_command, get_system_volume
+
+    cmd_rep = detect_room_voice_command("Hey, I couldn't hear you, can you repeat that?")
+    assert cmd_rep is not None and cmd_rep["command"] == "repeat" and cmd_rep["boost_volume"] is True
+    assert detect_room_voice_command("Louder please")["command"] == "volume_up"
+    assert detect_room_voice_command("A little quieter")["command"] == "volume_down"
+    assert detect_room_voice_command("stop")["command"] == "stop_speaking"
+    assert detect_room_voice_command("Let us talk about tomorrow's schedule.") is None
+
+    vol = get_system_volume()
+    assert "supported" in vol
+
+    tone = _make_sine_pcm16(0.25, sample_rate=16000, amp=0.6)
+    wav_p = write_pcm16_wav(tmp_path / "vis.wav", tone, sample_rate=16000)
+    vis = extract_viseme_timeline(wav_p, fps=24)
+    assert any(f.get("viseme") in ("AA", "OH", "EE", "MM") for f in vis["frames"])

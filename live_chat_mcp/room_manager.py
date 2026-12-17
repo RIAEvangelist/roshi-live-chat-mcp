@@ -26,6 +26,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from .attention_toast import show_desktop_attention_toast
 from .audio_capture import (
     InterruptibleAudioPlayer,
     WinMMMicCapture,
@@ -37,8 +38,15 @@ from .audio_capture import (
 )
 from .config import ensure_private_dir, get_default_audio_dir
 from .identities import get_identity, list_identities
-from .lipsync_engine import extract_viseme_timeline, get_lipsync_status
+from .lipsync_engine import extract_viseme_timeline, get_lipsync_status, get_neural_rig_manifest, probe_gpu
 from .nemotron_engine import PersistentNemotronEngine
+from .presence_and_volume import (
+    check_camera_presence,
+    detect_room_voice_command,
+    get_system_volume,
+    identify_speaker_via_voice_recognition,
+    set_system_volume,
+)
 from .roshi_ecosystem import (
     ecosystem_status,
     publish_agent_board_event,
@@ -106,6 +114,9 @@ class LiveRoomManager:
         self._render_wave_id: int | None = None
         self._speech_lock = threading.Lock()
         self._speaking_state: dict[str, Any] = {"speaking": False, "room_id": "", "speech_id": "", "identity_id": ""}
+        self._ai_volume_pct: int = 100
+        self._last_spoken_by_room: dict[str, dict[str, Any]] = {}
+        self._pending_questions: dict[str, dict[str, Any]] = {}
 
     # ── Diagnostics ─────────────────────────────────────────────────────────
 
@@ -225,13 +236,19 @@ class LiveRoomManager:
         with self._lock:
             capturing = self._active_capture_room == room_id and not self._capture_stop.is_set()
             speaking = dict(self._speaking_state) if self._speaking_state.get("room_id") == room_id else {"speaking": False}
-        # Enrich AI participants with portrait URLs
+        # Enrich AI participants with portrait & 20-pose LivePortrait neural rig URLs
         for p in participants:
             if p.get("is_ai") and p.get("identity_id"):
                 ident = get_identity(str(p["identity_id"]))
                 if ident:
+                    iid = str(ident["identity_id"])
+                    rig = get_neural_rig_manifest(iid)
                     p["avatar_exists"] = bool(ident.get("avatar_exists"))
-                    p["avatar_url"] = f"/api/v1/identities/{ident['identity_id']}/avatar"
+                    p["avatar_url"] = f"/api/v1/identities/{iid}/avatar"
+                    p["rig_ready"] = bool(rig and rig.get("ready"))
+                    p["rig_url"] = f"/api/v1/identities/{iid}/rig" if p["rig_ready"] else ""
+                    p["rig_tier"] = str(rig.get("tier") or "") if rig else ""
+                    p["rig_device"] = str(rig.get("device_name") or "") if rig else ""
                     p["voice_profile"] = ident.get("voice_profile", "")
                     p["video_mode"] = ident.get("video_mode", "auto")
         return {
@@ -242,6 +259,12 @@ class LiveRoomManager:
             "utterances": utterances,
             "speech_queue": queue_items,
             "nemotron": self.nemotron.status(),
+            "lipsync": get_lipsync_status(),
+            "volume": {
+                "ai_volume_pct": self._ai_volume_pct,
+                "system": get_system_volume(),
+            },
+            "last_spoken": self._last_spoken_by_room.get(room_id),
         }
 
     def update_room_controls(self, room_id: str, **controls: Any) -> dict[str, Any]:
@@ -318,12 +341,23 @@ class LiveRoomManager:
             self._capture_threads.append(t)
             started_channels.append({"channel": "shared_aec_mic" if used_aec else "shared_mic", "aec": used_aec, "diarized": True})
 
-        # 2. Start Dedicated Per-Person Microphones
+        # 2. Start Dedicated Per-Person Microphones (deduplicating default mic already owned by AEC in hybrid mode!)
         if audio_mode in ("multi_mic_per_person", "hybrid"):
             mic_participants = [p for p in participants if not p["is_ai"] and str(p.get("mic_device_id") or "").strip() != ""]
+            default_mic_owned_by_aec = bool(audio_mode == "hybrid" and started_channels)
+            seen_dev_ids: set[str] = set()
             for p in mic_participants:
+                dev_id = str(p["mic_device_id"]).strip()
+                if dev_id in seen_dev_ids:
+                    continue
+                if default_mic_owned_by_aec and dev_id in ("0", "-1", "default"):
+                    warnings.append(
+                        f"Skipped duplicate capture on default mic ({dev_id}) for {p['display_name']} because Hybrid AEC already captures it."
+                    )
+                    continue
+                seen_dev_ids.add(dev_id)
                 try:
-                    mic = WinMMMicCapture(device_id=str(p["mic_device_id"]))
+                    mic = WinMMMicCapture(device_id=dev_id)
                     mic.start()
                     self._mic_captures.append(mic)
                     t = threading.Thread(
@@ -331,7 +365,7 @@ class LiveRoomManager:
                         kwargs={
                             "room_id": room_id,
                             "capture": mic,
-                            "channel_label": f"mic:{p['mic_device_id']}",
+                            "channel_label": f"mic:{dev_id}",
                             "enable_diarization": False,
                             "bound_participant": p,
                         },
@@ -342,14 +376,14 @@ class LiveRoomManager:
                     self._capture_threads.append(t)
                     started_channels.append(
                         {
-                            "channel": f"mic:{p['mic_device_id']}",
+                            "channel": f"mic:{dev_id}",
                             "participant": p["display_name"],
                             "role": p["role"],
                             "diarized": False,
                         }
                     )
                 except Exception as exc:
-                    warnings.append(f"Mic {p['mic_device_id']} ({p['display_name']}) failed: {exc}")
+                    warnings.append(f"Mic {dev_id} ({p['display_name']}) failed: {exc}")
 
             if audio_mode == "multi_mic_per_person" and not mic_participants:
                 warnings.append("No participants have a physical mic_device_id bound yet; bind mics via manage_participants or switch to hybrid/shared_mic_diarized.")
@@ -606,6 +640,19 @@ class LiveRoomManager:
                 sp_role = str(bound_participant.get("role") or "participant")
             else:
                 pid, sp_name, sp_role = self.vault.resolve_speaker_for_cluster(room_id, raw_cluster)
+                # If speaker is still a generic diarization label ("Speaker 1"), optionally ask Voice Recognition MCP
+                if not pid and sp_name.startswith("Speaker ") and wav_path.is_file():
+                    vr = identify_speaker_via_voice_recognition(wav_path)
+                    if vr and vr.get("display_name"):
+                        bound = self.vault.bind_diarization_cluster(
+                            room_id,
+                            raw_cluster,
+                            str(vr["display_name"]),
+                            role=str(vr.get("role") or "participant"),
+                        )
+                        pid = str(bound["participant_id"])
+                        sp_name = str(bound["display_name"])
+                        sp_role = str(bound["role"])
 
             utt = self.vault.record_utterance(
                 room_id=room_id,
@@ -627,6 +674,15 @@ class LiveRoomManager:
 
         if recorded:
             last_utt = recorded[-1]
+            # 1. Check for instant hands-free across-the-room commands ("repeat", "louder", "quieter", "stop")
+            vcmd = detect_room_voice_command(str(last_utt["text"]))
+            if vcmd:
+                threading.Thread(target=self._execute_voice_command, args=(room_id, vcmd), daemon=True).start()
+                return recorded
+
+            # 2. Resolve any pending voice question waiting on the user's spoken answer!
+            self._resolve_pending_question(room_id, last_utt)
+
             # Notify Agent Board gently if an external agent wants push visibility
             publish_agent_board_event(
                 channel="general",
@@ -640,6 +696,188 @@ class LiveRoomManager:
                 daemon=True,
             ).start()
         return recorded
+
+    def _execute_voice_command(self, room_id: str, vcmd: dict[str, Any]) -> None:
+        cmd = str(vcmd.get("command") or "")
+        if cmd == "stop_speaking":
+            self.stop_speaking(room_id=room_id, reason="voice_command_stop")
+            return
+        if cmd == "repeat":
+            self.repeat_last_speech(room_id=room_id, boost_volume=bool(vcmd.get("boost_volume", False)))
+            return
+        if cmd in ("volume_up", "volume_down"):
+            delta = int(vcmd.get("delta_pct") or (15 if cmd == "volume_up" else -15))
+            res = self.control_volume(system_delta_pct=delta)
+            vol = res.get("system", {}).get("volume_pct", "")
+            msg = f"Volume adjusted to {vol} percent." if vol != "" else "Volume adjusted."
+            self.speak_in_room(room_id=room_id, text=msg, tts_engine="kokoro", dry_run=False, confirm_speak=True, record_transcript=False)
+
+    def _resolve_pending_question(self, room_id: str, utt: dict[str, Any]) -> None:
+        with self._lock:
+            pending = self._pending_questions.get(room_id)
+            if pending and not pending["event"].is_set():
+                pending["answer"] = {
+                    "answered": True,
+                    "answer_text": utt["text"],
+                    "speaker_name": utt["speaker_name"],
+                    "speaker_role": utt["speaker_role"],
+                    "utterance_id": utt["utterance_id"],
+                    "answered_at": _now_iso(),
+                }
+                pending["event"].set()
+
+    def control_volume(
+        self,
+        *,
+        system_volume_pct: int | None = None,
+        system_delta_pct: int | None = None,
+        system_mute: bool | None = None,
+        ai_volume_pct: int | None = None,
+    ) -> dict[str, Any]:
+        if ai_volume_pct is not None:
+            self._ai_volume_pct = max(20, min(200, int(ai_volume_pct)))
+        if system_volume_pct is not None or system_delta_pct is not None or system_mute is not None:
+            sys_res = set_system_volume(
+                volume_pct=system_volume_pct,
+                delta_pct=system_delta_pct,
+                mute=system_mute,
+            )
+        else:
+            sys_res = get_system_volume()
+        return {"ok": True, "ai_volume_pct": self._ai_volume_pct, "system": sys_res}
+
+    def repeat_last_speech(
+        self,
+        *,
+        room_id: str,
+        boost_volume: bool = False,
+        volume_delta_pct: int = 15,
+    ) -> dict[str, Any]:
+        """Instantly replay the AI's last spoken utterance (optionally bumping system volume if user couldn't hear)."""
+        last = self._last_spoken_by_room.get(room_id)
+        if not last:
+            utts = [u for u in self.vault.list_utterances(room_id, limit=50) if u.get("is_ai")]
+            if not utts:
+                return {"ok": False, "error": "No previous AI speech to repeat in this room."}
+            u = utts[-1]
+            last = {
+                "text": u["text"],
+                "wav_path": u.get("audio_path", ""),
+                "identity_id": "",
+                "speaker_name": u["speaker_name"],
+                "engine": u.get("tts_engine", "kokoro"),
+            }
+        vol_res = None
+        if boost_volume:
+            vol_res = self.control_volume(system_delta_pct=volume_delta_pct)
+        wav_p = Path(str(last.get("wav_path") or ""))
+        if wav_p.is_file():
+            sid = f"rep-{uuid.uuid4().hex[:8]}"
+            visemes = extract_viseme_timeline(wav_p, fps=24)
+            audio_url = f"/api/v1/audio/{wav_p.name}"
+            iid = str(last.get("identity_id") or "kit")
+            with self._speech_lock:
+                with self._lock:
+                    self._speaking_state = {
+                        "speaking": True,
+                        "room_id": room_id,
+                        "speech_id": sid,
+                        "identity_id": iid,
+                        "speaker_name": str(last.get("speaker_name") or "AI"),
+                        "text": str(last.get("text") or ""),
+                        "audio_url": audio_url,
+                        "visemes": visemes,
+                        "engine": str(last.get("engine") or "repeat"),
+                        "started_at": _now_iso(),
+                    }
+                self.events.publish(room_id, "ai_speaking", dict(self._speaking_state))
+                play_res = self.player.play_wav(
+                    wav_p,
+                    speech_id=sid,
+                    render_wave_id=self._render_wave_id,
+                    gain=self._ai_volume_pct / 100.0,
+                )
+                with self._lock:
+                    if self._speaking_state.get("speech_id") == sid:
+                        self._speaking_state = {"speaking": False, "room_id": room_id, "speech_id": ""}
+                self.events.publish(room_id, "ai_stopped", {"speech_id": sid, "identity_id": iid, "interrupted": bool(play_res.get("interrupted"))})
+            return {"ok": True, "status": "repeated", "text": last["text"], "volume": vol_res, **play_res}
+        return self.speak_in_room(
+            room_id=room_id,
+            text=str(last["text"]),
+            identity_id=str(last.get("identity_id") or ""),
+            dry_run=False,
+            confirm_speak=True,
+            record_transcript=False,
+        )
+
+    def call_user_for_voice_chat(
+        self,
+        *,
+        room_id: str,
+        prompt_text: str,
+        title: str = "",
+        identity_id: str = "",
+        check_presence_first: bool = True,
+        auto_adjust_volume: bool = True,
+        show_toast: bool = True,
+        speak_aloud: bool = True,
+        wait_for_answer_sec: float = 0.0,
+    ) -> dict[str, Any]:
+        """Notify the user via desktop toast + spoken prompt (checking camera presence first) and optionally wait for their spoken answer."""
+        presence: dict[str, Any] | None = None
+        vol_info: dict[str, Any] | None = None
+        if check_presence_first:
+            presence = check_camera_presence(wake_visual_sentiment=True)
+            if auto_adjust_volume and presence.get("ok") and presence.get("suggested_volume_pct"):
+                vol_info = self.control_volume(system_volume_pct=int(presence["suggested_volume_pct"]))
+
+        ident = get_identity(identity_id) if identity_id else get_identity()
+        ai_name = str(ident["display_name"]) if ident else "AI Partner"
+        avatar = str(ident.get("resolved_avatar_path") or "") if ident else ""
+
+        toast_res = None
+        if show_toast:
+            toast_res = show_desktop_attention_toast(
+                title=title or f"{ai_name} wants to talk",
+                message=prompt_text,
+                room_id=room_id,
+                ai_name=ai_name,
+                avatar_path=avatar,
+            )
+
+        speak_res = None
+        if speak_aloud and prompt_text.strip():
+            speak_res = self.speak_in_room(
+                room_id=room_id,
+                text=prompt_text,
+                identity_id=identity_id,
+                dry_run=False,
+                confirm_speak=True,
+            )
+
+        answer_res: dict[str, Any] | None = None
+        if wait_for_answer_sec > 0:
+            # Ensure live capture is listening so user can answer right from across the room!
+            if self._active_capture_room != room_id:
+                self.start_capture(room_id, warm_nemotron=True)
+            ev = threading.Event()
+            with self._lock:
+                self._pending_questions[room_id] = {"event": ev, "prompt": prompt_text, "answer": None}
+            ev.wait(timeout=min(120.0, float(wait_for_answer_sec)))
+            with self._lock:
+                entry = self._pending_questions.pop(room_id, None)
+            answer_res = (entry or {}).get("answer") or {"answered": False, "timeout_sec": wait_for_answer_sec}
+
+        return {
+            "ok": True,
+            "room_id": room_id,
+            "presence": presence,
+            "volume": vol_info,
+            "toast": toast_res,
+            "speech": speak_res,
+            "answer": answer_res,
+        }
 
     def _handle_ai_turn_reaction(self, room_id: str, utt: dict[str, Any], is_direct_text: bool) -> None:
         room = self.vault.get_room(room_id)
@@ -775,19 +1013,26 @@ class LiveRoomManager:
 
         wav_name = f"ai-{sid}.wav"
         wav_path = self.audio_dir / wav_name
+        # Adaptive GPU-aware TTS selection: use ultra-fast zero-RTX Kokoro (~650ms) whenever RTX is busy,
+        # and full locked voice profile / Magpie when discrete RTX GPU has headroom!
+        effective_tts = str(tts_engine or "auto").strip().lower()
+        if effective_tts == "auto":
+            gpu_state = probe_gpu()
+            if gpu_state.get("discrete_gpu_busy"):
+                effective_tts = "kokoro"
         synth = synthesize_via_speech_daemon(
             clean,
             voice_profile=voice_profile,
             output_path=wav_path,
             audio_format="wav",
-            tts_engine=tts_engine,
+            tts_engine=effective_tts,
             kokoro_voice=kokoro_voice,
             magpie_voice=magpie_voice,
         )
         if not synth.get("ok"):
             return {"ok": False, "status": "tts_failed", "speech_id": sid, "error": synth.get("error", "TTS failed")}
 
-        visemes = extract_viseme_timeline(wav_path, fps=20)
+        visemes = extract_viseme_timeline(wav_path, fps=24)
         audio_url = f"/api/v1/audio/{wav_name}"
 
         with self._speech_lock:
@@ -808,11 +1053,26 @@ class LiveRoomManager:
 
             play_res: dict[str, Any] = {"ok": True, "interrupted": False, "duration_sec": visemes.get("duration_sec", 0.0)}
             if play_locally:
-                play_res = self.player.play_wav(wav_path, speech_id=sid, render_wave_id=self._render_wave_id)
+                play_res = self.player.play_wav(
+                    wav_path,
+                    speech_id=sid,
+                    render_wave_id=self._render_wave_id,
+                    gain=self._ai_volume_pct / 100.0,
+                )
 
             with self._lock:
                 if self._speaking_state.get("speech_id") == sid:
                     self._speaking_state = {"speaking": False, "room_id": room_id, "speech_id": ""}
+                if record_transcript:
+                    self._last_spoken_by_room[room_id] = {
+                        "text": clean,
+                        "wav_path": str(wav_path),
+                        "identity_id": iid,
+                        "speaker_name": speaker_name,
+                        "engine": str(synth.get("engine") or effective_tts),
+                        "speech_id": sid,
+                        "spoken_at": _now_iso(),
+                    }
             self.events.publish(
                 room_id,
                 "ai_stopped",
