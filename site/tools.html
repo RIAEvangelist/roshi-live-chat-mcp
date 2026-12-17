@@ -1,20 +1,53 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>MCP Tools &amp; CLI — Roshi's Live Chat MCP</title><link rel="icon" href="assets/logo.png"/><link rel="stylesheet" href="style.css"/></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MCP Tools &amp; CLI — Roshi's Live Chat MCP</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
 <body>
-<nav class="nav">
-  <a class="brand" href="index.html"><img src="assets/logo.png" alt=""/>Roshi's Live Chat MCP</a>
-  <div><a href="index.html">Overview</a><a href="setup.html">Setup &amp; Hardware</a><a href="tools.html">MCP Tools &amp; CLI</a><a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a></div>
-</nav>
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a href="modes.html">Room Modes &amp; AEC</a>
+    <a href="video-brain.html">Video &amp; Voice Brain</a>
+    <a class="active" href="tools.html">Tools &amp; CLI</a>
+    <a href="setup.html">Install &amp; Setup</a>
+    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
+  </div>
+</div></nav>
 <main class="wrap">
-  <h1>MCP Tools &amp; Standalone CLI</h1>
+  <h1>20 MCP Tools &amp; Standalone CLI</h1>
+  <p class="lead">Zero vendor lock-in: every capability is exposed over standard MCP (<code>stdio</code> &amp; Streamable HTTP), a standalone CLI (<code>roshi-live-chat-cli</code>), and localhost REST + SSE APIs.</p>
+
+  <h2>MCP Tool Reference</h2>
   <table>
-    <tr><th>Tool</th><th>Purpose</th></tr>
-    <tr><td><code>live_chat_doctor</code> / <code>list_local_audio_devices</code></td><td>Inspect Nemotron GPU runtime, Hardware AEC, physical mics, 3-tier lip-sync, and sibling MCPs.</td></tr>
-    <tr><td><code>create_room</code> / <code>update_room_controls</code></td><td>Create or live-switch audio mode, AI mode, Voice Brain, AEC, barge-in, and Radio 10s pause.</td></tr>
-    <tr><td><code>start_room_capture</code> / <code>stop_room_capture</code></td><td>Start/stop continuous AEC shared mic, multi-mic per person, or hybrid capture with warm Nemotron.</td></tr>
-    <tr><td><code>manage_participants</code> / <code>manage_ai_identities</code></td><td>Bind physical mics or diarization clusters to humans; import/manage AI portraits &amp; voices.</td></tr>
-    <tr><td><code>speak_in_room</code> / <code>stop_speaking</code> / <code>manage_speech_queue</code></td><td>Bidirectional AI speech with synchronized lip-sync video, exact <code>speech_id</code> stop, and whisper approval.</td></tr>
-    <tr><td><code>read_room_transcript</code> / <code>relabel_speaker</code> / <code>search_rooms</code> / <code>export_room_bundle</code></td><td>Incremental cursor polling, non-destructive speaker renaming, FTS5 search, and SHA-256 export bundles.</td></tr>
-    <tr><td><code>manage_hosting</code> / <code>open_dashboard</code></td><td>Local-Only vs Intranet (LAN) QR join toggle and native desktop app launch at <code>https://roshi.livechat.local/</code>.</td></tr>
+    <tr><th>Tool</th><th>Description</th></tr>
+    <tr><td><code>live_chat_doctor</code></td><td>Inspect NeMo-Speech.cpp C ABI runtime, Nemotron ASR &amp; Diarization GGUFs, Hardware AEC, microphones, 3-tier video, Voice Brain, and sibling Roshi MCPs.</td></tr>
+    <tr><td><code>list_local_audio_devices</code></td><td>Enumerate all connected local microphones and speakers with device IDs for multi-mic per-person binding.</td></tr>
+    <tr><td><code>create_room</code> / <code>list_rooms</code> / <code>get_room_state</code></td><td>Create and inspect multi-person &amp; multi-AI live rooms.</td></tr>
+    <tr><td><code>update_room_controls</code></td><td>Live-switch <code>audio_mode</code>, <code>ai_mode</code>, <code>voice_brain_mode</code>, <code>radio_mode</code>, <code>aec_enabled</code>, <code>barge_in_enabled</code>, <code>silence_ms</code>, or <code>receipt_cue</code>.</td></tr>
+    <tr><td><code>start_room_capture</code> / <code>stop_room_capture</code></td><td>Start/stop continuous AEC shared mic, per-person mics, or hybrid capture and warm the persistent Nemotron worker.</td></tr>
+    <tr><td><code>manage_participants</code></td><td>Add, update, remove, bind a physical <code>mic_device_id</code>, or bind a Nemotron <code>diar_cluster</code> (<code>D0</code>, <code>D1</code>…) to a named person.</td></tr>
+    <tr><td><code>manage_ai_identities</code></td><td>Sync canonical portraits &amp; voices from <code>roshi-google-meet-mcp</code>, or upsert and normalize standalone AI identities.</td></tr>
+    <tr><td><code>speak_in_room</code> / <code>stop_speaking</code></td><td>Speak aloud with synchronized talking-head lip-sync video (<code>dry_run=True</code> default) and exact <code>speech_id</code> instant interruption.</td></tr>
+    <tr><td><code>manage_speech_queue</code></td><td>Inspect, approve (with optional text edit), or dismiss whisper-approval / FIFO queued AI replies.</td></tr>
+    <tr><td><code>read_room_transcript</code> / <code>relabel_speaker</code></td><td>Incremental <code>since_seq</code> cursor polling for attached agents and non-destructive cluster/turn speaker renaming.</td></tr>
+    <tr><td><code>search_rooms</code> / <code>export_room_bundle</code></td><td>SQLite FTS5 full-text search across all rooms and SHA-256 verified Markdown / JSON / SRT / <code>manifest.json</code> exports.</td></tr>
+    <tr><td><code>manage_lipsync_and_brain</code></td><td>Check 3-tier video readiness or warm/stop the local OpenVINO iGPU/NPU Voice Brain worker.</td></tr>
+    <tr><td><code>manage_hosting</code> / <code>open_dashboard</code></td><td>Toggle Local-Only vs Intranet (LAN) QR join and launch <code>https://roshi.livechat.local/</code> as a native desktop app.</td></tr>
   </table>
-</main></body></html>
+
+  <h2>Standalone CLI Examples</h2>
+  <pre>roshi-live-chat-cli doctor
+roshi-live-chat-cli devices
+roshi-live-chat-cli rooms create --title "Table Session" --audio-mode hybrid --ai-mode wake_word_or_direct
+roshi-live-chat-cli hosting enable-intranet
+roshi-live-chat-cli hosting open-dashboard</pre>
+</main>
+<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+</body>
+</html>

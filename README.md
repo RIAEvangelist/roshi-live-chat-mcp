@@ -2,58 +2,106 @@
 
 <p align="center">
   <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/">
-    <img src="assets/roshi-live-chat-mcp-header.png" alt="Roshi's Live Chat MCP" width="100%" />
+    <img src="assets/roshi-live-chat-mcp-header.png" alt="Roshi's Live Chat MCP — 100% Local Multi-Person & Multi-AI Bidirectional Voice + Video Chat Studio" width="100%" />
   </a>
 </p>
 
 <h1 align="center">Roshi's Live Chat MCP</h1>
 
 <p align="center">
-  <strong>100% local multi-person &amp; multi-AI bidirectional live voice + talking-head video chat studio — persistent NVIDIA Nemotron-3-Diarization streaming, hardware Windows AEC, controllable Shared-Mic / Multi-Mic / Hybrid / LAN QR rooms, and 3-tier AI lip-sync video.</strong>
+  <strong>100% Local Multi-Person &amp; Multi-AI Bidirectional Live Voice + Talking-Head Video Chat Studio — Persistent NVIDIA Nemotron-3-Diarization, Hardware AEC, Multi-Mic &amp; LAN QR Rooms, and 3-Tier AI Lip-Sync</strong>
 </p>
 
 <p align="center">
-  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/">Documentation Site</a> ·
-  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/setup.html">Setup &amp; Hardware</a> ·
+  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/"><strong>Documentation Site</strong></a> ·
+  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/modes.html">Room Modes &amp; AEC</a> ·
+  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/video-brain.html">3-Tier Video &amp; Voice Brain</a> ·
   <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/tools.html">MCP Tools &amp; CLI</a> ·
+  <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/setup.html">Install &amp; Setup</a> ·
+  <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp"><strong>GitHub Repository</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.1.0-d4a853?style=flat-square" alt="Version 0.1.0" />
+  <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8?style=flat-square" alt="Python >= 3.10" />
+  <img src="https://img.shields.io/badge/MCP-stdio%20%7C%20Streamable%20HTTP-0e192b?style=flat-square" alt="MCP" />
+  <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Codex%20%7C%20Claude%20%7C%20VS%20Code-d4a853?style=flat-square" alt="Multi-AI Hosts" />
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-38bdf8?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  <strong>Available On:</strong>
+  <a href="https://pypi.org/project/roshi-live-chat-mcp/">PyPI</a> ·
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-live-chat-mcp">Official MCP Registry</a> ·
+  <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp/releases">GitHub Releases</a> ·
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp"><strong>Glama Directory</strong></a> ·
   <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub Repository</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-d4a853?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8?style=flat-square" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/MCP-2.x-08101c?style=flat-square" alt="MCP" />
-  <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Claude%20%7C%20Codex%20%7C%20VS%20Code-34d399?style=flat-square" alt="Hosts" />
-  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platforms" />
-  <img src="https://img.shields.io/badge/license-MIT-d4a853?style=flat-square" alt="License" />
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp/badge" alt="Roshi's Live Chat MCP on Glama" />
+  </a>
 </p>
 
-> **100% Local-First Architecture:** `roshi-live-chat-mcp` is designed to be **installed and run locally on your own machine, device, or private server** — never a cloud SaaS. All live audio, NVIDIA Nemotron streaming diarization, talking-head video, voices, and SHA-256 SQLite FTS5 room transcripts stay strictly on hardware you control. Optional Intranet (LAN) multi-device QR join is opt-in only with Bearer + `HttpOnly` cookie authentication.
+> **100% Local-First Notice:** `roshi-live-chat-mcp` is designed to be **installed and run locally on your own machine, device, or private server** — never a cloud SaaS. All live microphone audio, NVIDIA Nemotron streaming ASR & diarization, AI talking-head video, speaker rosters, and SHA-256 SQLite FTS5 room transcripts stay strictly on hardware you control under your OS-native `TWiN/Roshi-MCP/live-chat/` directory. Local-Only (`127.0.0.1`) by default; optional Intranet (LAN) multi-device QR join is strictly opt-in with Bearer + `HttpOnly` cookie authentication.
 
 ---
 
-## Why Roshi's Live Chat MCP?
+## What It Does
 
-- **Persistent Warm NVIDIA Nemotron ASR + Diarization**: Keeps one warm `NeMo-Speech.cpp` (`nemo_speech_asr_c.dll`) GPU worker loaded with `nemotron-3.5-asr-streaming-0.6b` + `Nemotron-3-Diarization` — zero per-turn cold reloads, real-time streaming captions, word timestamps, and per-speaker cluster attribution.
-- **Hardware Acoustic Echo Cancellation (AEC)**: Native Windows Voice Capture DSP (`SINGLE_CHANNEL_AEC` source mode + silent WASAPI reference) keeps the room microphone continuously open while AI speaks — enabling natural full-duplex conversation and `<20 ms` human barge-in auto-mute.
-- **Controllable Multi-Person Room Modes**:
-  1. **Shared Mic + Diarization (`shared_mic_diarized`)**: Multiple humans around one central computer mic separated live by Nemotron-3-Diarization with 1-click speaker naming.
-  2. **Multi-Mic Per Person (`multi_mic_per_person`)**: Connect multiple USB/Bluetooth/lavalier microphones to one central computer and bind each mic 1-to-1 to a named participant & role (zero crosstalk confusion — ideal for moderated or supervised multi-person sessions).
-  3. **Hybrid + LAN Multi-Device QR (`hybrid`)**: Combine the central AEC room mic, dedicated per-person mics, AND phones/tablets/laptops joining over private LAN via `/join` offline QR code.
-- **3-Tier Real-Time AI Talking-Head Video**: Reuses the 3-tier lip-sync architecture from `roshi-google-meet-mcp` (Tier 1 0-MB-VRAM Canvas2D viseme + blinks + ear-perk, Tier 2 Intel iGPU/NPU OpenVINO LivePortrait ONNX, Tier 3 RTX GPU neural lip-sync) so you **see** every AI participant speaking in the room.
-- **Dual AI Reply Engine**: Instant sub-second local conversational Voice Brain (warm OpenVINO iGPU/NPU or `roshi-model-manager-mcp` LLM with 0% RTX conflict) **plus** seamless attachment for Antigravity, Hermes, OpenClaw, Codex, Claude Code, and `roshi-agent-board-mcp` threads.
-- **SHA-256 Verified SQLite FTS5 Vault**: Non-destructive speaker relabeling (`raw_diar_cluster` and `raw_text` preserved), full-text search across every room, and one-click SHA-256 verified Markdown / JSON / SRT / manifest exports.
+- **Persistent Warm NVIDIA Nemotron-3.5 ASR + Nemotron-3-Diarization**:
+  - Wraps the native `NeMo-Speech.cpp` C ABI (`nemo_speech_asr_c.dll` / `libnemo_speech_asr_c.so`) inside a single warm GPU worker (`~0.6s` load once, zero per-turn cold reload).
+  - Delivers live streaming interim captions, word-level timestamps, and real-time multi-speaker diarization tags (`D0`, `D1`, `D2`, `D3`) with non-destructive 1-click speaker naming.
+- **Hardware Acoustic Echo Cancellation (AEC) & Instant Barge-In**:
+  - Native Windows Voice Capture DSP (`SINGLE_CHANNEL_AEC` source mode + silent WASAPI reference stream) keeps the room microphone continuously hot while AI speaks — no echo loops and no dead zones.
+  - Exact `speech_id` interruptible playback stops AI audio in `< 20 ms` the moment a human begins speaking (`barge_in_enabled=True`).
+- **Controllable Multi-Person Room Modes (Switch Live Anytime)**:
+  - **`shared_mic_diarized`**: Multiple people around one central desk/room microphone separated automatically by NVIDIA Nemotron-3-Diarization + hardware AEC.
+  - **`multi_mic_per_person`**: Plug multiple USB, Bluetooth, or lavalier microphones into one central computer and bind each mic 1-to-1 to a named participant & role — ideal for moderated or supervised multi-person rooms with crisp zero-crosstalk speaker attribution.
+  - **`hybrid`**: Combine the central AEC diarized room mic, dedicated per-person local mics, AND remote phones/tablets/laptops joining over private LAN via the offline QR `/join` companion page in one unified live timeline.
+- **Controllable AI Participation Modes**:
+  - **`listen_and_transcribe`** (silent multi-person scribe), **`whisper_approval`** (stages AI replies for 1-click approval), **`wake_word_or_direct`** (AI replies only when addressed by name), and **`live_conversational`** (full-duplex bidirectional voice + optional `radio_mode` 10-second quiet fallback).
+- **3-Tier Real-Time AI Talking-Head Video & Dual Voice Brain**:
+  - Reuses the 3-tier lip-sync engine and canonical AI portraits from `roshi-google-meet-mcp` — **Tier 1** (0 MB VRAM 24 fps Canvas2D viseme + eye blinks + ear-perk), **Tier 2** (Intel iGPU/NPU OpenVINO LivePortrait ONNX at 0% RTX load), and **Tier 3** (discrete RTX GPU neural lip-sync with automatic busy cascade).
+  - **Dual AI Reply Engine**: Instant sub-second local conversational replies via warm OpenVINO GenAI (`GPU.0` / `NPU`) or `roshi-model-manager-mcp` LLM, **plus** full MCP / SSE / `roshi-agent-board-mcp` thread control for Antigravity, Hermes, OpenClaw, Codex, and Claude Code.
+- **SHA-256 SQLite FTS5 Transcript Vault & Studio (`https://roshi.livechat.local/`)**:
+  - Resizable & collapsible 3-column Studio with Theater Mode (`T`), Immersive Fullscreen (`F`), animated Zen mokugyo loader, full-text FTS5 search, and SHA-256 verified Markdown / JSON / SRT / `manifest.json` exports.
 
-## Quick Start
+---
+
+## Quick Start (Hermes, OpenClaw, Antigravity, Codex, Claude Code, VS Code & CLI)
 
 ```bash
-# Run as an MCP server (Antigravity, Hermes, Claude Code, Codex, VS Code)
+git clone https://github.com/RIAEvangelist/roshi-live-chat-mcp.git
+cd roshi-live-chat-mcp
 python bootstrap_mcp.py
+```
 
-# Or use the standalone CLI directly
+Or run the standalone CLI / Studio daemon directly:
+
+```bash
+pip install -e .
 roshi-live-chat-cli doctor
 roshi-live-chat-cli devices
 roshi-live-chat-cli hosting start
 ```
 
-Open **Roshi's Live Chat Studio** at `https://roshi.livechat.local/` (registered on-demand with `roshi-server-manager-mcp` at `https://roshi.servers.local/`).
+Open **`https://roshi.livechat.local/`** (registered on-demand with `roshi-server-manager-mcp` at `https://roshi.servers.local/`, `auto_start=False`).
+
+---
+
+## Ecosystem Integration
+
+- **Server Manager (`https://roshi.servers.local/`)**: Canonical HTTPS routing, on-demand wake, mDNS/QR sharing, and Local-Only / Intranet policy sync (`port 8814`).
+- **Speech MCP (`https://roshi.speech.local/`)**: Local Kokoro-82M / NVIDIA Magpie / Qwen3-TTS voice synthesis per AI identity.
+- **Google Meet MCP (`https://roshi.meet.local/`)**: Automatically shares prepared canonical AI portraits, identities, and the local OpenVINO / LivePortrait cache with zero duplicate multi-GB downloads.
+- **Model Manager (`https://roshi.models.local/`) & Environment (`https://roshi.env.local/`)**: Local LLM discovery and GPU VRAM awareness.
+- **Agent Board (`https://roshi.board.local/`)**: Real-time room utterance broadcasts and multi-AI coordination across Antigravity, Hermes, Codex, and Claude Code.
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

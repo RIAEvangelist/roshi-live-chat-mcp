@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>3-Tier AI Video &amp; Voice Brain — Roshi's Live Chat MCP</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a href="modes.html">Room Modes &amp; AEC</a>
+    <a class="active" href="video-brain.html">Video &amp; Voice Brain</a>
+    <a href="tools.html">Tools &amp; CLI</a>
+    <a href="setup.html">Install &amp; Setup</a>
+    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
+  </div>
+</div></nav>
+<main class="wrap">
+  <h1>3-Tier AI Talking-Head Video &amp; Dual Voice Brain</h1>
+  <p class="lead">See every AI participant speak in the room while keeping your discrete RTX GPU free for NVIDIA Nemotron streaming ASR &amp; diarization.</p>
+
+  <h2>3-Tier Real-Time Lip-Sync Engine</h2>
+  <div class="grid">
+    <div class="card"><h3>Tier 1 — No-GPU Canvas2D</h3><p>Always ready at 0 MB VRAM and &lt;15 ms latency: synchronized viseme jaw-slice lip-sync, natural curved eyelid blinking, subtle breathing sway, speaking aura ring, and attentive ear-perk when humans start talking.</p></div>
+    <div class="card"><h3>Tier 2 — Intel iGPU / NPU</h3><p>Runs LivePortrait ONNX / Wav2Lip-ONNX via OpenVINO or DirectML on Intel Graphics (<code>GPU.0</code>) or Intel AI Boost (<code>NPU</code>) with <strong>0% discrete RTX GPU load</strong>, sharing cached weights with <code>roshi-google-meet-mcp</code>.</p></div>
+    <div class="card"><h3>Tier 3 — Discrete RTX GPU</h3><p>Coordinates with <code>roshi-model-manager-mcp</code> and live <code>nvidia-smi</code> telemetry, cascading cleanly down to Tier 2 / Tier 1 whenever RTX utilization ≥ 80% or free VRAM &lt; 2400 MB.</p></div>
+  </div>
+
+  <h2>Dual AI Reply Engine</h2>
+  <table>
+    <tr><th>Brain Mode</th><th>How Replies Work</th></tr>
+    <tr><td><code>both</code> <em>(default)</em></td><td>Warm local OpenVINO GenAI LLM on Intel <code>GPU.0</code> / <code>NPU</code> (~410 ms/reply, 0% RTX load) or a running <code>roshi-model-manager-mcp</code> LLM handles instant conversational turns while Antigravity, Hermes, Codex, or Claude Code threads attach over MCP / SSE / Agent Board for full tool power.</td></tr>
+    <tr><td><code>local_brain</code></td><td>100% standalone local conversational voice brain (zero external agent required).</td></tr>
+    <tr><td><code>mcp_agent_only</code></td><td>Only attached MCP / Agent Board threads drive AI replies via <code>speak_in_room</code>.</td></tr>
+    <tr><td><code>off</code></td><td>Disables automatic AI replies entirely while keeping full Nemotron diarization and transcript archiving active.</td></tr>
+  </table>
+</main>
+<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+</body>
+</html>

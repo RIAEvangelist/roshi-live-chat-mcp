@@ -1,17 +1,53 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Roshi's Live Chat MCP</title><link rel="icon" href="assets/logo.png"/><link rel="stylesheet" href="style.css"/></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Roshi's Live Chat MCP — 100% Local Multi-Person &amp; Multi-AI Voice + Video Studio</title>
+<meta property="og:title" content="Roshi's Live Chat MCP" />
+<meta property="og:description" content="100% local multi-person & multi-AI bidirectional live voice + talking-head video chat studio powered by streaming NVIDIA Nemotron-3-Diarization and hardware AEC." />
+<meta property="og:image" content="https://riaevangelist.github.io/roshi-live-chat-mcp/roshi-live-chat-mcp-header.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
 <body>
-<nav class="nav">
-  <a class="brand" href="index.html"><img src="assets/logo.png" alt=""/>Roshi's Live Chat MCP</a>
-  <div><a href="index.html">Overview</a><a href="setup.html">Setup &amp; Hardware</a><a href="tools.html">MCP Tools &amp; CLI</a><a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a></div>
-</nav>
-<main class="wrap">
-  <div class="hero"><img src="assets/roshi-live-chat-mcp-header.png" alt="Roshi's Live Chat MCP"/></div>
-  <div class="notice"><strong>100% Local-First:</strong> Runs directly on your own computer or private LAN server — never a cloud SaaS. All live audio, Nemotron streaming diarization, AI talking-head video, and SHA-256 room transcripts stay strictly on your hardware.</div>
-  <div class="grid">
-    <div class="card"><h3>Streaming Nemotron + AEC</h3><p>One persistent GPU worker runs NVIDIA Nemotron-3.5 streaming ASR + Nemotron-3-Diarization paired with Windows Voice Capture DSP hardware echo cancellation and instant human barge-in.</p></div>
-    <div class="card"><h3>Controllable Multi-Person Rooms</h3><p>Switch live between Shared Mic + Diarization, Multi-Mic Per Person (USB/Bluetooth headsets bound 1-to-1 on one central computer), and Hybrid + LAN QR join for phones &amp; laptops.</p></div>
-    <div class="card"><h3>3-Tier AI Talking-Head Video</h3><p>See AI participants speak with real-time synchronized lip-sync (0-VRAM Canvas2D, Intel iGPU/NPU OpenVINO LivePortrait ONNX, or discrete RTX GPU) sharing canonical avatars with Roshi's Google Meet MCP.</p></div>
-    <div class="card"><h3>Dual Voice Brain + MCP</h3><p>Instant sub-second local OpenVINO / Model-Manager voice replies alongside full Antigravity, Hermes, OpenClaw, Codex, Claude Code, and Agent Board thread control.</p></div>
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
+  <div class="nav-links">
+    <a class="active" href="index.html">Overview</a>
+    <a href="modes.html">Room Modes &amp; AEC</a>
+    <a href="video-brain.html">Video &amp; Voice Brain</a>
+    <a href="tools.html">Tools &amp; CLI</a>
+    <a href="setup.html">Install &amp; Setup</a>
+    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
   </div>
-</main></body></html>
+</div></nav>
+<main class="wrap">
+  <img class="hero-img" src="roshi-live-chat-mcp-header.png" alt="Roshi's Live Chat MCP Banner" />
+  <h1>Roshi's Live Chat MCP</h1>
+  <p class="lead">100% local multi-person &amp; multi-AI bidirectional live voice + talking-head video chat studio — persistent NVIDIA Nemotron-3-Diarization, hardware Windows AEC, controllable multi-mic &amp; LAN QR rooms, and 3-tier AI lip-sync.</p>
+  <div class="btn-row">
+    <a class="btn primary" href="setup.html">Quick Install</a>
+    <a class="btn" href="modes.html">Multi-Person &amp; Multi-Mic Modes</a>
+    <a class="btn" href="video-brain.html">3-Tier AI Video &amp; Brain</a>
+    <a class="btn" href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub Repository</a>
+    <a class="btn" href="https://pypi.org/project/roshi-live-chat-mcp/">PyPI</a>
+  </div>
+  <div class="notice">
+    <strong>Local-First Software:</strong> Installed and run locally on your own machine, device, or private server — never a cloud SaaS. First-class support for <strong>Hermes</strong>, <strong>OpenClaw</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>VS Code</strong>, and local scripts.
+  </div>
+  <div class="grid">
+    <a class="card" href="modes.html"><h3>Streaming Nemotron + Hardware AEC</h3><p>Persistent NeMo-Speech.cpp GPU worker with Nemotron-3-Diarization, Windows Voice Capture DSP AEC, and &lt;20 ms human barge-in.</p></a>
+    <a class="card" href="modes.html"><h3>Controllable Multi-Mic &amp; LAN Rooms</h3><p>Switch live between Shared Mic + Diarization, 1-to-1 Multi-Mic Per Person on a central computer, and Hybrid + offline QR LAN <code>/join</code>.</p></a>
+    <a class="card" href="video-brain.html"><h3>3-Tier AI Talking-Head Video</h3><p>See AI participants speak with synchronized viseme &amp; neural lip-sync (Canvas2D, Intel iGPU/NPU OpenVINO LivePortrait ONNX, or RTX GPU).</p></a>
+    <a class="card" href="tools.html"><h3>Dual Voice Brain &amp; SHA-256 Vault</h3><p>Sub-second local OpenVINO / Model-Manager replies alongside MCP &amp; Agent Board control, FTS5 search, and SHA-256 verified exports.</p></a>
+  </div>
+  <h2>Quick Install</h2>
+  <pre>git clone https://github.com/RIAEvangelist/roshi-live-chat-mcp.git
+cd roshi-live-chat-mcp
+python bootstrap_mcp.py</pre>
+</main>
+<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First · <a href="https://pypi.org/project/roshi-live-chat-mcp/">PyPI</a> · <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-live-chat-mcp">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp">Glama Directory</a></footer>
+</body>
+</html>

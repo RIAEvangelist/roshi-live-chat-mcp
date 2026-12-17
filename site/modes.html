@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Room Modes &amp; Hardware AEC — Roshi's Live Chat MCP</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a class="active" href="modes.html">Room Modes &amp; AEC</a>
+    <a href="video-brain.html">Video &amp; Voice Brain</a>
+    <a href="tools.html">Tools &amp; CLI</a>
+    <a href="setup.html">Install &amp; Setup</a>
+    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
+  </div>
+</div></nav>
+<main class="wrap">
+  <h1>Controllable Room Modes &amp; Hardware AEC</h1>
+  <p class="lead">Switch room audio topology, AI participation style, and pause timing on the fly without restarting the room or dropping the transcript.</p>
+
+  <h2>Room Audio Topologies</h2>
+  <table>
+    <tr><th>Mode</th><th>Ideal For</th><th>How It Works</th></tr>
+    <tr><td><code>shared_mic_diarized</code></td><td>Multiple people around one desk or table mic</td><td>Windows Voice Capture DSP (<code>SINGLE_CHANNEL_AEC</code>) cancels AI speaker echo while persistent NVIDIA Nemotron-3-Diarization separates speakers into live clusters (<code>D0</code>, <code>D1</code>, …) with 1-click non-destructive naming.</td></tr>
+    <tr><td><code>multi_mic_per_person</code></td><td>Moderated or supervised multi-person sessions</td><td>Enumerate all USB, Bluetooth, and lavalier mics connected to one central computer and bind each mic 1-to-1 to a participant's display name and role (<code>host</code>, <code>participant</code>, <code>moderator</code>, <code>supervisor</code>) for crisp zero-crosstalk speaker attribution.</td></tr>
+    <tr><td><code>hybrid</code></td><td>Mixed room + remote LAN phones &amp; laptops</td><td>Runs the central AEC diarized mic, any dedicated per-person mics, AND authenticated LAN browser streams from <code>/join</code> (via offline QR code) simultaneously into one unified FTS5 transcript vault.</td></tr>
+  </table>
+
+  <h2>AI Participation Modes</h2>
+  <table>
+    <tr><th>Mode</th><th>Behavior</th></tr>
+    <tr><td><code>listen_and_transcribe</code></td><td>Silent multi-person scribe — zero unsolicited AI speech; ideal for supervised sessions or meetings where you want a clean live diarized transcript.</td></tr>
+    <tr><td><code>whisper_approval</code></td><td>AI drafts replies into the Whisper Approval Queue; click <strong>Approve &amp; Speak</strong> or edit before anything plays aloud.</td></tr>
+    <tr><td><code>wake_word_or_direct</code></td><td>AI listens quietly and responds only when addressed by name (e.g., <em>"Hey Kit…"</em>) or messaged directly.</td></tr>
+    <tr><td><code>live_conversational</code></td><td>Full-duplex bidirectional voice with hardware AEC, optional neutral <code>receipt_cue</code>, <code>radio_mode</code> (10s contextual quiet fallback vs 800ms pause), and instant <code>&lt;20 ms</code> human barge-in auto-mute.</td></tr>
+  </table>
+</main>
+<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+</body>
+</html>
