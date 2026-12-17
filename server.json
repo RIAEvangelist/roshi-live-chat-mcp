@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.RIAEvangelist/roshi-live-chat-mcp",
+  "description": "100% local multi-person & multi-AI bidirectional live voice + talking-head video chat studio with streaming NVIDIA Nemotron-3-Diarization, hardware AEC, multi-mic & LAN QR join.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/RIAEvangelist/roshi-live-chat-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "roshi-live-chat-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MCP Tools &amp; CLI — Roshi's Live Chat MCP</title><link rel="icon" href="assets/logo.png"/><link rel="stylesheet" href="style.css"/></head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt=""/>Roshi's Live Chat MCP</a>
+  <div><a href="index.html">Overview</a><a href="setup.html">Setup &amp; Hardware</a><a href="tools.html">MCP Tools &amp; CLI</a><a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a></div>
+</nav>
+<main class="wrap">
+  <h1>MCP Tools &amp; Standalone CLI</h1>
+  <table>
+    <tr><th>Tool</th><th>Purpose</th></tr>
+    <tr><td><code>live_chat_doctor</code> / <code>list_local_audio_devices</code></td><td>Inspect Nemotron GPU runtime, Hardware AEC, physical mics, 3-tier lip-sync, and sibling MCPs.</td></tr>
+    <tr><td><code>create_room</code> / <code>update_room_controls</code></td><td>Create or live-switch audio mode, AI mode, Voice Brain, AEC, barge-in, and Radio 10s pause.</td></tr>
+    <tr><td><code>start_room_capture</code> / <code>stop_room_capture</code></td><td>Start/stop continuous AEC shared mic, multi-mic per person, or hybrid capture with warm Nemotron.</td></tr>
+    <tr><td><code>manage_participants</code> / <code>manage_ai_identities</code></td><td>Bind physical mics or diarization clusters to humans; import/manage AI portraits &amp; voices.</td></tr>
+    <tr><td><code>speak_in_room</code> / <code>stop_speaking</code> / <code>manage_speech_queue</code></td><td>Bidirectional AI speech with synchronized lip-sync video, exact <code>speech_id</code> stop, and whisper approval.</td></tr>
+    <tr><td><code>read_room_transcript</code> / <code>relabel_speaker</code> / <code>search_rooms</code> / <code>export_room_bundle</code></td><td>Incremental cursor polling, non-destructive speaker renaming, FTS5 search, and SHA-256 export bundles.</td></tr>
+    <tr><td><code>manage_hosting</code> / <code>open_dashboard</code></td><td>Local-Only vs Intranet (LAN) QR join toggle and native desktop app launch at <code>https://roshi.livechat.local/</code>.</td></tr>
+  </table>
+</main></body></html>

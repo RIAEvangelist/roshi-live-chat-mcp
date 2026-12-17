@@ -1,0 +1,30 @@
+{
+  "name": "roshi-live-chat-mcp",
+  "displayName": "Roshi's Live Chat MCP",
+  "version": "0.1.0",
+  "description": "100% local multi-person & multi-AI bidirectional live voice + video chat studio — persistent NVIDIA Nemotron-3-Diarization streaming, hardware Windows AEC, controllable Shared-Mic / Multi-Mic / Hybrid / LAN QR rooms, 3-tier AI talking-head video, and dual local Voice Brain + MCP/Agent Board control.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-live-chat-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-live-chat-mcp",
+  "logo": "assets/logo.png",
+  "daemon": {
+    "port": 8814,
+    "hostname": "roshi.livechat.local",
+    "health_path": "/api/v1/health",
+    "args": [
+      "-m",
+      "live_chat_mcp.cli",
+      "hosting",
+      "start"
+    ]
+  },
+  "suggestedPrompts": [
+    "Run live_chat_doctor to check NVIDIA Nemotron streaming ASR+Diarization, hardware AEC, microphones, speech daemon, and 3-tier AI video",
+    "Create a hybrid live chat room with Nemotron diarization, multi-mic bindings, and Kit's talking-head video avatar",
+    "Enable Intranet LAN join so people on phones or laptops can scan the QR code and speak into the live room",
+    "Open Roshi's Live Chat Studio at https://roshi.livechat.local/ and search vaulted room transcripts"
+  ]
+}

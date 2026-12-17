@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Setup &amp; Hardware — Roshi's Live Chat MCP</title><link rel="icon" href="assets/logo.png"/><link rel="stylesheet" href="style.css"/></head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt=""/>Roshi's Live Chat MCP</a>
+  <div><a href="index.html">Overview</a><a href="setup.html">Setup &amp; Hardware</a><a href="tools.html">MCP Tools &amp; CLI</a><a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a></div>
+</nav>
+<main class="wrap">
+  <h1>Setup &amp; Hardware Modes</h1>
+  <p>First-class support for <strong>Hermes</strong>, <strong>OpenClaw</strong>, <strong>goose</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>VS Code</strong>, and standalone CLI scripts.</p>
+  <pre><code>python bootstrap_mcp.py
+roshi-live-chat-cli doctor
+roshi-live-chat-cli hosting start</code></pre>
+  <h2>Room Audio Modes</h2>
+  <table>
+    <tr><th>Mode</th><th>Best For</th><th>How It Works</th></tr>
+    <tr><td><code>shared_mic_diarized</code></td><td>Group around one desk/table mic</td><td>Windows Voice Capture DSP AEC + NVIDIA Nemotron-3-Diarization separates speakers automatically with 1-click cluster naming.</td></tr>
+    <tr><td><code>multi_mic_per_person</code></td><td>Moderated / supervised sessions with individual mics</td><td>Each connected USB/BT microphone binds 1-to-1 to a named participant &amp; role for zero-crosstalk speaker attribution.</td></tr>
+    <tr><td><code>hybrid</code></td><td>Mixed room + remote LAN phones/laptops</td><td>Combines central AEC diarized mic + dedicated per-person mics + authenticated LAN <code>/join</code> browser streams into one unified timeline.</td></tr>
+  </table>
+</main></body></html>

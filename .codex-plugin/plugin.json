@@ -1,0 +1,13 @@
+{
+  "name": "roshi-live-chat-mcp",
+  "version": "0.1.0",
+  "description": "100% local multi-person & multi-AI bidirectional live voice + talking-head video chat studio with streaming NVIDIA Nemotron-3-Diarization, hardware AEC, multi-mic & LAN QR join.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-live-chat-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-live-chat-mcp",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json"
+}
