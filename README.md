@@ -18,6 +18,8 @@
   <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/video-brain.html">3-Tier Video &amp; Voice Brain</a> ·
   <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/tools.html">MCP Tools &amp; CLI</a> ·
   <a href="https://riaevangelist.github.io/roshi-live-chat-mcp/setup.html">Install &amp; Setup</a> ·
+  <a href="https://roshi.thewizardnexus.com/"><strong>Roshi MCP Storefront</strong></a> ·
+  <a href="https://thewizardnexus.com/"><strong>TWiN Hub</strong></a> ·
   <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp"><strong>GitHub Repository</strong></a>
 </p>
 
@@ -91,6 +93,17 @@ roshi-live-chat-cli hosting start
 Open **`https://roshi.livechat.local/`** (registered on-demand with `roshi-server-manager-mcp` at `https://roshi.servers.local/`, `auto_start=False`).
 
 ---
+
+## Accessibility & Internationalization (WAI-ARIA 1.2 + 10 Locales)
+
+- **WAI-ARIA 1.2 & Keyboard Ergonomics:** Semantic landmarks, skip-to-content navigation, accessible labels and live status regions across [`site/app.js`](site/app.js) and [`live_chat_mcp/dashboard_ui.py`](live_chat_mcp/dashboard_ui.py).
+- **10 Languages with RTL Support (`Intl.Locale`):** Browser auto-detection and switcher support for `en`, `es`, `zh`, `hi`, `ar` (RTL `dir="rtl"`), `pt`, `fr`, `ja`, `de`, and `ko`.
+
+## The Wizard Nexus (TWiN) & Roshi Ecosystem
+
+- **TWiN Hub & Architecture:** [thewizardnexus.com](https://thewizardnexus.com/) · [Technology Overview](https://thewizardnexus.com/technology.html)
+- **Roshi MCP Storefront:** [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/) (a la carte & suite bundles)
+- **Connected TWiN Platforms:** [PreCrisis AI](https://precrisis.ai/) · [Redress](https://redress.thewizardnexus.com/) · [Sentinel](https://sentinel.thewizardnexus.com/)
 
 ## Ecosystem Integration
 
