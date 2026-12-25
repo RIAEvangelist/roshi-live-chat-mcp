@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -8,19 +8,27 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
-  <div class="nav-links">
-    <a href="index.html">Overview</a>
-    <a href="modes.html">Room Modes &amp; AEC</a>
-    <a href="video-brain.html">Video &amp; Voice Brain</a>
-    <a href="tools.html">Tools &amp; CLI</a>
-    <a class="active" href="setup.html">Install &amp; Setup</a>
-    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
-  </div>
-</div></nav>
-<main class="wrap">
-  <h1>Install &amp; Setup</h1>
+<a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+<div id="siteLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<header class="site-header" role="banner">
+  <nav class="nav" data-i18n-aria="nav.aria" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html"><img src="logo.png" alt="" aria-hidden="true" /><span data-i18n="nav.brand">Roshi's Live Chat MCP</span></a>
+      <button type="button" class="nav-toggle" id="navToggleBtn" aria-expanded="false" aria-controls="siteNavLinks">☰ <span data-i18n="nav.menu">Menu</span></button>
+      <div class="nav-links" id="siteNavLinks">
+        <a href="index.html" data-i18n="nav.overview">Overview</a>
+        <a href="modes.html" data-i18n="nav.modes">Room Modes &amp; AEC</a>
+        <a href="video-brain.html" data-i18n="nav.video">Video &amp; Voice Brain</a>
+        <a href="tools.html" data-i18n="nav.tools">Tools &amp; CLI</a>
+        <a class="active" aria-current="page" href="setup.html" data-i18n="nav.setup">Install &amp; Setup</a>
+        <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub ↗</a>
+        <select id="siteLocaleSelect" class="locale-select" data-i18n-aria="nav.lang_label" aria-label="Language"></select>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="wrap" id="main-content" tabindex="-1">
+  <h1 data-i18n="setup.h1">Install &amp; Setup</h1>
   <p class="lead">Zero-touch bootstrap for Hermes, OpenClaw, Antigravity, Codex, Claude Code, VS Code, and standalone Python environments.</p>
 
   <h2>1. Install &amp; Bootstrap</h2>
@@ -49,6 +57,7 @@ python bootstrap_mcp.py</pre>
   <h2>4. Multi-Device Intranet (LAN) QR Join</h2>
   <p>By default, Studio binds strictly to <code>127.0.0.1</code> (<code>local_only</code>). Click <strong>Enable Intranet LAN Join</strong> in Studio (or run <code>roshi-live-chat-cli hosting enable-intranet</code>) to generate a Bearer-authenticated offline QR code so phones, tablets, and laptops on your private network can join at <code>/join</code>.</p>
 </main>
-<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+<footer class="footer" role="contentinfo"><span data-i18n="footer.local">Roshi's Live Chat MCP · MIT License · 100% Local-First</span> · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+<script src="app.js" defer></script>
 </body>
 </html>

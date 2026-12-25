@@ -1,38 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Roshi's Live Chat MCP — 100% Local Multi-Person &amp; Multi-AI Voice + Video Studio</title>
 <meta property="og:title" content="Roshi's Live Chat MCP" />
-<meta property="og:description" content="100% local multi-person & multi-AI bidirectional live voice + talking-head video chat studio powered by streaming NVIDIA Nemotron-3-Diarization and hardware AEC." />
+<meta property="og:description" content="100% local multi-person &amp; multi-AI bidirectional live voice + talking-head video chat studio powered by streaming NVIDIA Nemotron-3-Diarization and hardware AEC." />
 <meta property="og:image" content="https://riaevangelist.github.io/roshi-live-chat-mcp/roshi-live-chat-mcp-header.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/png" href="logo.png" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
-  <div class="nav-links">
-    <a class="active" href="index.html">Overview</a>
-    <a href="modes.html">Room Modes &amp; AEC</a>
-    <a href="video-brain.html">Video &amp; Voice Brain</a>
-    <a href="tools.html">Tools &amp; CLI</a>
-    <a href="setup.html">Install &amp; Setup</a>
-    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
-  </div>
-</div></nav>
-<main class="wrap">
+<a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+<div id="siteLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<header class="site-header" role="banner">
+  <nav class="nav" data-i18n-aria="nav.aria" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html"><img src="logo.png" alt="" aria-hidden="true" /><span data-i18n="nav.brand">Roshi's Live Chat MCP</span></a>
+      <button type="button" class="nav-toggle" id="navToggleBtn" aria-expanded="false" aria-controls="siteNavLinks">☰ <span data-i18n="nav.menu">Menu</span></button>
+      <div class="nav-links" id="siteNavLinks">
+        <a class="active" aria-current="page" href="index.html" data-i18n="nav.overview">Overview</a>
+        <a href="modes.html" data-i18n="nav.modes">Room Modes &amp; AEC</a>
+        <a href="video-brain.html" data-i18n="nav.video">Video &amp; Voice Brain</a>
+        <a href="tools.html" data-i18n="nav.tools">Tools &amp; CLI</a>
+        <a href="setup.html" data-i18n="nav.setup">Install &amp; Setup</a>
+        <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub ↗</a>
+        <select id="siteLocaleSelect" class="locale-select" data-i18n-aria="nav.lang_label" aria-label="Language"></select>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="wrap" id="main-content" tabindex="-1">
   <img class="hero-img" src="roshi-live-chat-mcp-header.png" alt="Roshi's Live Chat MCP Banner" />
-  <h1>Roshi's Live Chat MCP</h1>
+  <h1 data-i18n="idx.h1">Roshi's Live Chat MCP</h1>
   <p class="lead">100% local multi-person &amp; multi-AI bidirectional live voice + talking-head video chat studio — persistent NVIDIA Nemotron-3-Diarization, hardware Windows AEC, controllable multi-mic &amp; LAN QR rooms, and 3-tier AI lip-sync.</p>
   <div class="btn-row">
     <a class="btn primary" href="setup.html">Quick Install</a>
     <a class="btn" href="modes.html">Multi-Person &amp; Multi-Mic Modes</a>
     <a class="btn" href="video-brain.html">3-Tier AI Video &amp; Brain</a>
-    <a class="btn" href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub Repository</a>
-    <a class="btn" href="https://pypi.org/project/roshi-live-chat-mcp/">PyPI</a>
+    <a class="btn" href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    <a class="btn" href="https://pypi.org/project/roshi-live-chat-mcp/" target="_blank" rel="noopener noreferrer">PyPI</a>
   </div>
   <div class="notice">
     <strong>Local-First Software:</strong> Installed and run locally on your own machine, device, or private server — never a cloud SaaS. First-class support for <strong>Hermes</strong>, <strong>OpenClaw</strong>, <strong>Antigravity</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>VS Code</strong>, and local scripts.
@@ -43,11 +51,12 @@
     <a class="card" href="video-brain.html"><h3>3-Tier AI Talking-Head Video</h3><p>See AI participants speak with synchronized viseme &amp; neural lip-sync (Canvas2D, Intel iGPU/NPU OpenVINO LivePortrait ONNX, or RTX GPU).</p></a>
     <a class="card" href="tools.html"><h3>Dual Voice Brain &amp; SHA-256 Vault</h3><p>Sub-second local OpenVINO / Model-Manager replies alongside MCP &amp; Agent Board control, FTS5 search, and SHA-256 verified exports.</p></a>
   </div>
-  <h2>Quick Install</h2>
+  <h2 data-i18n="idx.install">Quick Install</h2>
   <pre>git clone https://github.com/RIAEvangelist/roshi-live-chat-mcp.git
 cd roshi-live-chat-mcp
 python bootstrap_mcp.py</pre>
 </main>
-<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First · <a href="https://pypi.org/project/roshi-live-chat-mcp/">PyPI</a> · <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-live-chat-mcp">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp">Glama Directory</a></footer>
+<footer class="footer" role="contentinfo"><span data-i18n="footer.local">Roshi's Live Chat MCP · MIT License · 100% Local-First</span> · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://pypi.org/project/roshi-live-chat-mcp/" target="_blank" rel="noopener noreferrer">PyPI</a> · <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">Glama Directory</a></footer>
+<script src="app.js" defer></script>
 </body>
 </html>

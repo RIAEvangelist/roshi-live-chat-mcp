@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -8,19 +8,27 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
-  <div class="nav-links">
-    <a href="index.html">Overview</a>
-    <a href="modes.html">Room Modes &amp; AEC</a>
-    <a class="active" href="video-brain.html">Video &amp; Voice Brain</a>
-    <a href="tools.html">Tools &amp; CLI</a>
-    <a href="setup.html">Install &amp; Setup</a>
-    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
-  </div>
-</div></nav>
-<main class="wrap">
-  <h1>3-Tier AI Talking-Head Video &amp; Dual Voice Brain</h1>
+<a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+<div id="siteLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<header class="site-header" role="banner">
+  <nav class="nav" data-i18n-aria="nav.aria" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html"><img src="logo.png" alt="" aria-hidden="true" /><span data-i18n="nav.brand">Roshi's Live Chat MCP</span></a>
+      <button type="button" class="nav-toggle" id="navToggleBtn" aria-expanded="false" aria-controls="siteNavLinks">☰ <span data-i18n="nav.menu">Menu</span></button>
+      <div class="nav-links" id="siteNavLinks">
+        <a href="index.html" data-i18n="nav.overview">Overview</a>
+        <a href="modes.html" data-i18n="nav.modes">Room Modes &amp; AEC</a>
+        <a class="active" aria-current="page" href="video-brain.html" data-i18n="nav.video">Video &amp; Voice Brain</a>
+        <a href="tools.html" data-i18n="nav.tools">Tools &amp; CLI</a>
+        <a href="setup.html" data-i18n="nav.setup">Install &amp; Setup</a>
+        <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub ↗</a>
+        <select id="siteLocaleSelect" class="locale-select" data-i18n-aria="nav.lang_label" aria-label="Language"></select>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="wrap" id="main-content" tabindex="-1">
+  <h1 data-i18n="video.h1">3-Tier AI Talking-Head Video &amp; Dual Voice Brain</h1>
   <p class="lead">See every AI participant speak in the room while keeping your discrete RTX GPU free for NVIDIA Nemotron streaming ASR &amp; diarization.</p>
 
   <h2>3-Tier Real-Time Lip-Sync Engine</h2>
@@ -31,14 +39,19 @@
   </div>
 
   <h2>Dual AI Reply Engine</h2>
-  <table>
-    <tr><th>Brain Mode</th><th>How Replies Work</th></tr>
-    <tr><td><code>both</code> <em>(default)</em></td><td>Warm local OpenVINO GenAI LLM on Intel <code>GPU.0</code> / <code>NPU</code> (~410 ms/reply, 0% RTX load) or a running <code>roshi-model-manager-mcp</code> LLM handles instant conversational turns while Antigravity, Hermes, Codex, or Claude Code threads attach over MCP / SSE / Agent Board for full tool power.</td></tr>
-    <tr><td><code>local_brain</code></td><td>100% standalone local conversational voice brain (zero external agent required).</td></tr>
-    <tr><td><code>mcp_agent_only</code></td><td>Only attached MCP / Agent Board threads drive AI replies via <code>speak_in_room</code>.</td></tr>
-    <tr><td><code>off</code></td><td>Disables automatic AI replies entirely while keeping full Nemotron diarization and transcript archiving active.</td></tr>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Brain Mode</th><th scope="col">How Replies Work</th></tr></thead>
+      <tbody>
+        <tr><td><code>both</code> <em>(default)</em></td><td>Warm local OpenVINO GenAI LLM on Intel <code>GPU.0</code> / <code>NPU</code> (~410 ms/reply, 0% RTX load) or a running <code>roshi-model-manager-mcp</code> LLM handles instant conversational turns while Antigravity, Hermes, Codex, or Claude Code threads attach over MCP / SSE / Agent Board for full tool power.</td></tr>
+        <tr><td><code>local_brain</code></td><td>100% standalone local conversational voice brain (zero external agent required).</td></tr>
+        <tr><td><code>mcp_agent_only</code></td><td>Only attached MCP / Agent Board threads drive AI replies via <code>speak_in_room</code>.</td></tr>
+        <tr><td><code>off</code></td><td>Disables automatic AI replies entirely while keeping full Nemotron diarization and transcript archiving active.</td></tr>
+      </tbody>
+    </table>
+  </div>
 </main>
-<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+<footer class="footer" role="contentinfo"><span data-i18n="footer.local">Roshi's Live Chat MCP · MIT License · 100% Local-First</span> · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+<script src="app.js" defer></script>
 </body>
 </html>

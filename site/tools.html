@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -8,38 +8,50 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html"><img src="logo.png" alt="Roshi Live Chat" />Roshi's Live Chat MCP</a>
-  <div class="nav-links">
-    <a href="index.html">Overview</a>
-    <a href="modes.html">Room Modes &amp; AEC</a>
-    <a href="video-brain.html">Video &amp; Voice Brain</a>
-    <a class="active" href="tools.html">Tools &amp; CLI</a>
-    <a href="setup.html">Install &amp; Setup</a>
-    <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub ↗</a>
-  </div>
-</div></nav>
-<main class="wrap">
-  <h1>20 MCP Tools &amp; Standalone CLI</h1>
+<a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+<div id="siteLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<header class="site-header" role="banner">
+  <nav class="nav" data-i18n-aria="nav.aria" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html"><img src="logo.png" alt="" aria-hidden="true" /><span data-i18n="nav.brand">Roshi's Live Chat MCP</span></a>
+      <button type="button" class="nav-toggle" id="navToggleBtn" aria-expanded="false" aria-controls="siteNavLinks">☰ <span data-i18n="nav.menu">Menu</span></button>
+      <div class="nav-links" id="siteNavLinks">
+        <a href="index.html" data-i18n="nav.overview">Overview</a>
+        <a href="modes.html" data-i18n="nav.modes">Room Modes &amp; AEC</a>
+        <a href="video-brain.html" data-i18n="nav.video">Video &amp; Voice Brain</a>
+        <a class="active" aria-current="page" href="tools.html" data-i18n="nav.tools">Tools &amp; CLI</a>
+        <a href="setup.html" data-i18n="nav.setup">Install &amp; Setup</a>
+        <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub ↗</a>
+        <select id="siteLocaleSelect" class="locale-select" data-i18n-aria="nav.lang_label" aria-label="Language"></select>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="wrap" id="main-content" tabindex="-1">
+  <h1 data-i18n="tools.h1">20 MCP Tools &amp; Standalone CLI</h1>
   <p class="lead">Zero vendor lock-in: every capability is exposed over standard MCP (<code>stdio</code> &amp; Streamable HTTP), a standalone CLI (<code>roshi-live-chat-cli</code>), and localhost REST + SSE APIs.</p>
 
   <h2>MCP Tool Reference</h2>
-  <table>
-    <tr><th>Tool</th><th>Description</th></tr>
-    <tr><td><code>live_chat_doctor</code></td><td>Inspect NeMo-Speech.cpp C ABI runtime, Nemotron ASR &amp; Diarization GGUFs, Hardware AEC, microphones, 3-tier video, Voice Brain, and sibling Roshi MCPs.</td></tr>
-    <tr><td><code>list_local_audio_devices</code></td><td>Enumerate all connected local microphones and speakers with device IDs for multi-mic per-person binding.</td></tr>
-    <tr><td><code>create_room</code> / <code>list_rooms</code> / <code>get_room_state</code></td><td>Create and inspect multi-person &amp; multi-AI live rooms.</td></tr>
-    <tr><td><code>update_room_controls</code></td><td>Live-switch <code>audio_mode</code>, <code>ai_mode</code>, <code>voice_brain_mode</code>, <code>radio_mode</code>, <code>aec_enabled</code>, <code>barge_in_enabled</code>, <code>silence_ms</code>, or <code>receipt_cue</code>.</td></tr>
-    <tr><td><code>start_room_capture</code> / <code>stop_room_capture</code></td><td>Start/stop continuous AEC shared mic, per-person mics, or hybrid capture and warm the persistent Nemotron worker.</td></tr>
-    <tr><td><code>manage_participants</code></td><td>Add, update, remove, bind a physical <code>mic_device_id</code>, or bind a Nemotron <code>diar_cluster</code> (<code>D0</code>, <code>D1</code>…) to a named person.</td></tr>
-    <tr><td><code>manage_ai_identities</code></td><td>Sync canonical portraits &amp; voices from <code>roshi-google-meet-mcp</code>, or upsert and normalize standalone AI identities.</td></tr>
-    <tr><td><code>speak_in_room</code> / <code>stop_speaking</code></td><td>Speak aloud with synchronized talking-head lip-sync video (<code>dry_run=True</code> default) and exact <code>speech_id</code> instant interruption.</td></tr>
-    <tr><td><code>manage_speech_queue</code></td><td>Inspect, approve (with optional text edit), or dismiss whisper-approval / FIFO queued AI replies.</td></tr>
-    <tr><td><code>read_room_transcript</code> / <code>relabel_speaker</code></td><td>Incremental <code>since_seq</code> cursor polling for attached agents and non-destructive cluster/turn speaker renaming.</td></tr>
-    <tr><td><code>search_rooms</code> / <code>export_room_bundle</code></td><td>SQLite FTS5 full-text search across all rooms and SHA-256 verified Markdown / JSON / SRT / <code>manifest.json</code> exports.</td></tr>
-    <tr><td><code>manage_lipsync_and_brain</code></td><td>Check 3-tier video readiness or warm/stop the local OpenVINO iGPU/NPU Voice Brain worker.</td></tr>
-    <tr><td><code>manage_hosting</code> / <code>open_dashboard</code></td><td>Toggle Local-Only vs Intranet (LAN) QR join and launch <code>https://roshi.livechat.local/</code> as a native desktop app.</td></tr>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Tool</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>live_chat_doctor</code></td><td>Inspect NeMo-Speech.cpp C ABI runtime, Nemotron ASR &amp; Diarization GGUFs, Hardware AEC, microphones, 3-tier video, Voice Brain, and sibling Roshi MCPs.</td></tr>
+        <tr><td><code>list_local_audio_devices</code></td><td>Enumerate all connected local microphones and speakers with device IDs for multi-mic per-person binding.</td></tr>
+        <tr><td><code>create_room</code> / <code>list_rooms</code> / <code>get_room_state</code></td><td>Create and inspect multi-person &amp; multi-AI live rooms.</td></tr>
+        <tr><td><code>update_room_controls</code></td><td>Live-switch <code>audio_mode</code>, <code>ai_mode</code>, <code>voice_brain_mode</code>, <code>radio_mode</code>, <code>aec_enabled</code>, <code>barge_in_enabled</code>, <code>silence_ms</code>, or <code>receipt_cue</code>.</td></tr>
+        <tr><td><code>start_room_capture</code> / <code>stop_room_capture</code></td><td>Start/stop continuous AEC shared mic, per-person mics, or hybrid capture and warm the persistent Nemotron worker.</td></tr>
+        <tr><td><code>manage_participants</code></td><td>Add, update, remove, bind a physical <code>mic_device_id</code>, or bind a Nemotron <code>diar_cluster</code> (<code>D0</code>, <code>D1</code>…) to a named person.</td></tr>
+        <tr><td><code>manage_ai_identities</code></td><td>Sync canonical portraits &amp; voices from <code>roshi-google-meet-mcp</code>, or upsert and normalize standalone AI identities.</td></tr>
+        <tr><td><code>speak_in_room</code> / <code>stop_speaking</code></td><td>Speak aloud with synchronized talking-head lip-sync video (<code>dry_run=True</code> default) and exact <code>speech_id</code> instant interruption.</td></tr>
+        <tr><td><code>manage_speech_queue</code></td><td>Inspect, approve (with optional text edit), or dismiss whisper-approval / FIFO queued AI replies.</td></tr>
+        <tr><td><code>read_room_transcript</code> / <code>relabel_speaker</code></td><td>Incremental <code>since_seq</code> cursor polling for attached agents and non-destructive cluster/turn speaker renaming.</td></tr>
+        <tr><td><code>search_rooms</code> / <code>export_room_bundle</code></td><td>SQLite FTS5 full-text search across all rooms and SHA-256 verified Markdown / JSON / SRT / <code>manifest.json</code> exports.</td></tr>
+        <tr><td><code>manage_lipsync_and_brain</code></td><td>Check 3-tier video readiness or warm/stop the local OpenVINO iGPU/NPU Voice Brain worker.</td></tr>
+        <tr><td><code>manage_hosting</code> / <code>open_dashboard</code></td><td>Toggle Local-Only vs Intranet (LAN) QR join and launch <code>https://roshi.livechat.local/</code> as a native desktop app.</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2>Standalone CLI Examples</h2>
   <pre>roshi-live-chat-cli doctor
@@ -48,6 +60,7 @@ roshi-live-chat-cli rooms create --title "Table Session" --audio-mode hybrid --a
 roshi-live-chat-cli hosting enable-intranet
 roshi-live-chat-cli hosting open-dashboard</pre>
 </main>
-<footer class="footer">Roshi's Live Chat MCP · MIT License · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp">GitHub</a> · 100% Local-First</footer>
+<footer class="footer" role="contentinfo"><span data-i18n="footer.local">Roshi's Live Chat MCP · MIT License · 100% Local-First</span> · <a href="https://github.com/RIAEvangelist/roshi-live-chat-mcp" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+<script src="app.js" defer></script>
 </body>
 </html>

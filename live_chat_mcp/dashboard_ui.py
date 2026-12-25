@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 STUDIO_HTML = r"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -69,14 +69,23 @@ STUDIO_HTML = r"""<!DOCTYPE html>
     .dot.live { background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.45; transform:scale(1.25); } }
 
-    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .nav-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px;
-      border: 1px solid var(--border-soft); background: rgba(255,255,255,0.04); color: var(--text);
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
-    }
-    .nav-btn:hover { border-color: var(--gold); background: var(--gold-soft); }
     .nav-btn.active { border-color: var(--cyan); background: var(--cyan-soft); color: #e0f2fe; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+    .skip-link {
+      position: fixed; top: -120px; inset-inline-start: 14px; z-index: 999;
+      background: #f3cc7a; color: #070e19; font-weight: 700; font-size: 13px;
+      padding: 8px 14px; border-radius: 9px; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .skip-link:focus, .skip-link:focus-visible { top: 10px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .locale-select {
+      background: #0d1a2e; color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+    }
+    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
 
     /* ── Workspace Layout (Collapsible Left Drawer + Focused Center + Resizable Right Inspector) ── */
     .workspace { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; position: relative; }
@@ -273,67 +282,93 @@ STUDIO_HTML = r"""<!DOCTYPE html>
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(4,9,18,0.72); z-index: 85; align-items: center; justify-content: center; }
     .modal-backdrop.visible { display: flex; }
     .modal-card { width: min(430px, 92vw); background: #101d33; border: 1px solid var(--gold); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    @media (max-width: 900px) {
+      html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+      .app-shell { height: auto; min-height: 100vh; width: 100%; overflow: visible; }
+      .topbar { flex-wrap: wrap; padding: 8px 12px; }
+      .top-right { width: 100%; }
+      .workspace { flex-direction: column; overflow: visible; }
+      .rail-left, .rail-right {
+        width: 100% !important; border: none; border-bottom: 1px solid var(--border-soft); max-height: 400px;
+      }
+      .rail.collapsed { display: none !important; }
+      .splitter { display: none !important; }
+      .center-stage { overflow: visible; padding: 12px; }
+      .stage-container.multi-2, .stage-container.multi-3 { grid-template-columns: 1fr; }
+      .command-dock { flex-wrap: wrap; width: 100%; }
+      .dock-input { min-width: 160px; flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mokugyo-body, .mokugyo-mallet, .dot.live { animation: none !important; }
+      * { transition: none !important; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-stage" data-i18n="skip">Skip to main live studio</a>
+  <div id="studioLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div class="app-shell">
     <!-- CLEAN CONCEPT C TOP HEADER -->
-    <header class="topbar">
+    <header class="topbar" role="banner">
       <div class="top-left">
-        <div class="brand"><img src="/assets/logo.png" alt="Roshi Live Chat" />Roshi Live Chat</div>
+        <div class="brand"><img src="/assets/logo.png" alt="" aria-hidden="true" /><span data-i18n="brand.title">Roshi Live Chat</span></div>
+        <label for="selRoom" class="sr-only">Active live room</label>
         <select class="room-select" id="selRoom" title="Switch active live room"></select>
         <div class="status-pills">
-          <span class="sp-pill green" id="pillNemo"><span class="dot ok"></span>Nemotron Ready</span>
-          <span class="sp-pill cyan" id="pillLipsync"><span class="dot cyan"></span>LivePortrait 3D · Auto</span>
-          <span class="sp-pill gold" id="pillHosting" title="Click to toggle Local Only / Intranet LAN QR"><span class="dot gold" id="hostingDot"></span><span id="hostingLabel">LOCAL ONLY</span></span>
+          <span class="sp-pill green" id="pillNemo"><span class="dot ok" aria-hidden="true"></span>Nemotron Ready</span>
+          <span class="sp-pill cyan" id="pillLipsync"><span class="dot cyan" aria-hidden="true"></span>LivePortrait 3D · Auto</span>
+          <button type="button" class="sp-pill gold" id="pillHosting" title="Click to toggle Local Only / Intranet LAN QR"><span class="dot gold" id="hostingDot" aria-hidden="true"></span><span id="hostingLabel">LOCAL ONLY</span></button>
         </div>
       </div>
       <div class="top-right">
-        <button class="nav-btn" id="btnRoomsDrawer" title="Toggle Rooms & AI Identities Drawer">☰ Rooms</button>
-        <button class="nav-btn" id="btnSettingsDrawer" title="Open Whisper Queue, Presence & Hardware Drawer">⚙ Settings & Queue <span class="chip gold" id="hdrQueueBadge" style="display:none;">0</span></button>
-        <button class="nav-btn" id="btnTheater" title="Theater Mode (T)">🎬 Theater</button>
-        <button class="nav-btn" id="btnFullscreen" title="Immersive Fullscreen (F)">⛶ Fullscreen</button>
-        <button class="nav-btn" id="btnInstallApp" style="display:none;border-color:var(--gold);color:#fef3c7;">⬇ Install</button>
+        <button type="button" class="nav-btn" id="btnRoomsDrawer" aria-expanded="false" aria-controls="leftRail" title="Toggle Rooms & AI Identities Drawer" data-i18n="btn.rooms">☰ Rooms</button>
+        <button type="button" class="nav-btn" id="btnSettingsDrawer" aria-expanded="false" aria-controls="settingsDrawer" title="Open Whisper Queue, Presence & Hardware Drawer"><span data-i18n="btn.settings">⚙ Settings & Queue</span> <span class="chip gold" id="hdrQueueBadge" style="display:none;">0</span></button>
+        <button type="button" class="nav-btn" id="btnTheater" aria-pressed="false" title="Theater Mode (T)" data-i18n="btn.theater">🎬 Theater</button>
+        <button type="button" class="nav-btn" id="btnFullscreen" aria-pressed="false" title="Immersive Fullscreen (F)" data-i18n="btn.fullscreen">⛶ Fullscreen</button>
+        <button type="button" class="nav-btn" id="btnInstallApp" style="display:none;border-color:var(--gold);color:#fef3c7;" data-i18n="btn.install">⬇ Install</button>
+        <select id="studioLocaleSelect" class="locale-select" aria-label="Language"></select>
       </div>
     </header>
 
     <div class="workspace">
       <!-- COLLAPSIBLE LEFT ROOMS & IDENTITIES DRAWER (Collapsed by default in Concept C for Zen Focus!) -->
-      <aside class="rail rail-left collapsed" id="leftRail">
+      <aside class="rail rail-left collapsed" id="leftRail" aria-label="Rooms and AI identities" aria-hidden="true">
         <div class="rail-scroll">
           <div class="card">
-            <div class="card-head"><span>Live Rooms</span><button class="btn-sm gold" id="btnNewRoom">+ New</button></div>
+            <div class="card-head"><span data-i18n="hdr.liveRooms">Live Rooms</span><button type="button" class="btn-sm gold" id="btnNewRoom">+ New</button></div>
             <div id="roomsList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
           <div class="card">
-            <div class="card-head"><span>AI Identities</span><button class="btn-sm" id="btnSyncMeet">Sync Meet</button></div>
+            <div class="card-head"><span data-i18n="hdr.aiIds">AI Identities</span><button type="button" class="btn-sm" id="btnSyncMeet">Sync Meet</button></div>
             <div id="identitiesList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
       </aside>
-      <div class="splitter hidden" id="leftSplitter" title="Drag to resize · Double-click to reset"></div>
+      <div class="splitter hidden" id="leftSplitter" role="separator" aria-orientation="vertical" aria-label="Resize rooms drawer" tabindex="0" title="Drag to resize · Double-click to reset"></div>
 
       <!-- FOCUSED CENTER SANCTUARY STAGE -->
-      <main class="center-stage">
-        <section class="stage-container" id="videoStage"></section>
-        <section class="feed-wrap" id="transcriptList"></section>
+      <main class="center-stage" id="main-stage" tabindex="-1" aria-label="Live conversation stage">
+        <h1 class="sr-only" data-i18n="brand.title">Roshi Live Chat Studio</h1>
+        <section class="stage-container" id="videoStage" aria-label="AI video stage"></section>
+        <section class="feed-wrap" id="transcriptList" aria-label="Live room transcript" aria-live="polite"></section>
 
         <!-- FLOATING GLASS COMMAND DOCK -->
-        <section class="command-dock">
-          <button class="go-live-btn" id="btnCaptureToggle">🎙 Go Live</button>
-          <button class="dock-btn danger" id="btnBargeStop" title="Stop active AI speech immediately">⏹ Interrupt AI</button>
-          <button class="dock-btn" id="btnRepeat" title="Repeat AI's last spoken reply (or say 'repeat' across the room!)">↻ Repeat</button>
-          <button class="dock-btn" id="btnModePop">Hybrid · Full-Duplex ▾</button>
-          <button class="dock-btn" id="btnVolPop">🔊 Vol</button>
-          <button class="dock-btn" id="btnPresenceCheck" title="Check camera presence & distance">📷 Presence</button>
-          <input class="dock-input" id="msgInput" placeholder="Type a message or speak freely... (Enter to send)" />
-          <button class="send-btn" id="btnSendMsg" title="Send message">➤</button>
+        <section class="command-dock" aria-label="Room controls and message composer">
+          <button type="button" class="go-live-btn" id="btnCaptureToggle" data-i18n="btn.goLive">🎙 Go Live</button>
+          <button type="button" class="dock-btn danger" id="btnBargeStop" title="Stop active AI speech immediately" data-i18n="btn.interrupt">⏹ Interrupt AI</button>
+          <button type="button" class="dock-btn" id="btnRepeat" title="Repeat AI's last spoken reply (or say 'repeat' across the room!)" data-i18n="btn.repeat">↻ Repeat</button>
+          <button type="button" class="dock-btn" id="btnModePop" aria-expanded="false" aria-controls="popMode">Hybrid · Full-Duplex ▾</button>
+          <button type="button" class="dock-btn" id="btnVolPop" aria-expanded="false" aria-controls="popVol">🔊 Vol</button>
+          <button type="button" class="dock-btn" id="btnPresenceCheck" title="Check camera presence & distance" data-i18n="btn.presence">📷 Presence</button>
+          <label for="msgInput" class="sr-only">Message to room</label>
+          <input class="dock-input" id="msgInput" data-i18n-placeholder="dock.msgPh" placeholder="Type a message or speak freely... (Enter to send)" />
+          <button type="button" class="send-btn" id="btnSendMsg" aria-label="Send message" title="Send message">➤</button>
 
           <!-- Mode Popover -->
-          <div class="popover" id="popMode">
-            <div class="card-head"><span>Room & AI Controls</span><button class="btn-sm" onclick="closePopovers()">✕</button></div>
+          <div class="popover" id="popMode" role="region" aria-label="Room and AI mode options">
+            <div class="card-head"><span>Room & AI Controls</span><button type="button" class="btn-sm" aria-label="Close room controls" onclick="closePopovers()">✕</button></div>
             <div class="pop-row">
-              <span>Room Audio</span>
+              <label for="selAudioMode">Room Audio</label>
               <select id="selAudioMode">
                 <option value="hybrid">Hybrid (AEC + Mics + LAN)</option>
                 <option value="shared_mic_diarized">Shared Mic + Diarization</option>
@@ -341,7 +376,7 @@ STUDIO_HTML = r"""<!DOCTYPE html>
               </select>
             </div>
             <div class="pop-row">
-              <span>AI Mode</span>
+              <label for="selAiMode">AI Mode</label>
               <select id="selAiMode">
                 <option value="live_conversational">Full-Duplex Live</option>
                 <option value="wake_word_or_direct">Wake-Word / Direct</option>
@@ -350,7 +385,7 @@ STUDIO_HTML = r"""<!DOCTYPE html>
               </select>
             </div>
             <div class="pop-row">
-              <span>Voice Brain</span>
+              <label for="selBrainMode">Voice Brain</label>
               <select id="selBrainMode">
                 <option value="both">Both (Local iGPU + MCP)</option>
                 <option value="local_brain">Local iGPU / Model Manager</option>
@@ -359,25 +394,26 @@ STUDIO_HTML = r"""<!DOCTYPE html>
               </select>
             </div>
             <div class="pop-row">
-              <button class="btn-sm" id="btnAec">Hardware AEC: ON</button>
-              <button class="btn-sm" id="btnRadio">Radio 10s Pause: OFF</button>
+              <button type="button" class="btn-sm" id="btnAec">Hardware AEC: ON</button>
+              <button type="button" class="btn-sm" id="btnRadio">Radio 10s Pause: OFF</button>
             </div>
             <div class="pop-row" style="border-top:1px solid var(--border-soft);padding-top:8px;">
+              <label for="msgSpeaker" class="sr-only">Your display name</label>
               <input id="msgSpeaker" style="width:120px;background:#070e19;color:var(--text);border:1px solid var(--border-soft);border-radius:8px;padding:4px 8px;" value="Host" placeholder="Your name" />
-              <button class="btn-sm gold" id="btnSpeakAsAi">Test AI Lip-Sync</button>
+              <button type="button" class="btn-sm gold" id="btnSpeakAsAi">Test AI Lip-Sync</button>
             </div>
           </div>
 
           <!-- Volume Popover -->
-          <div class="popover" id="popVol" style="left:auto;right:12px;">
-            <div class="card-head"><span>System & AI Volume</span><button class="btn-sm" onclick="closePopovers()">✕</button></div>
+          <div class="popover" id="popVol" role="region" aria-label="System and AI volume controls" style="left:auto;inset-inline-end:12px;">
+            <div class="card-head"><span>System & AI Volume</span><button type="button" class="btn-sm" aria-label="Close volume controls" onclick="closePopovers()">✕</button></div>
             <div class="pop-row">
-              <span>Laptop Speakers</span>
+              <label for="rngSysVol">Laptop Speakers</label>
               <span id="lblSysVol" style="color:var(--gold);font-weight:700;">--%</span>
             </div>
             <input type="range" id="rngSysVol" min="0" max="100" value="70" style="width:100%;" />
             <div class="pop-row">
-              <span>AI Voice Gain</span>
+              <label for="rngAiVol">AI Voice Gain</label>
               <span id="lblAiVol" style="color:var(--cyan);font-weight:700;">100%</span>
             </div>
             <input type="range" id="rngAiVol" min="30" max="180" value="100" style="width:100%;" />
@@ -387,20 +423,20 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       </main>
 
       <!-- SLIM RESIZABLE RIGHT INSPECTOR (Active Speakers & Mics + LAN QR Join) -->
-      <div class="splitter" id="rightSplitter" title="Drag to resize · Double-click to reset"></div>
-      <aside class="rail rail-right" id="rightRail">
+      <div class="splitter" id="rightSplitter" role="separator" aria-orientation="vertical" aria-label="Resize inspector rail" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+      <aside class="rail rail-right" id="rightRail" aria-label="Active speakers and LAN join">
         <div class="rail-scroll">
           <div class="card">
             <div class="card-head">
-              <span>Active Speakers & Mics</span>
-              <button class="btn-sm" id="btnAddPart">+ Add</button>
+              <span data-i18n="hdr.speakers">Active Speakers & Mics</span>
+              <button type="button" class="btn-sm" id="btnAddPart">+ Add</button>
             </div>
             <div id="participantsList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
           <div class="card">
             <div class="card-head">
-              <span>LAN Multi-Device Join</span>
+              <span data-i18n="hdr.lanJoin">LAN Multi-Device Join</span>
               <span class="chip" id="lanBadge">OFF</span>
             </div>
             <div id="lanShareArea" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -411,9 +447,9 @@ STUDIO_HTML = r"""<!DOCTYPE html>
   </div>
 
   <!-- SLIDE-OVER SETTINGS, WHISPER QUEUE & HARDWARE DRAWER -->
-  <div class="drawer-backdrop" id="settingsDrawer" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="drawer-backdrop" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsDrawerTitle" aria-hidden="true" onclick="if(event.target===this)closeSettingsDrawer()">
     <div class="drawer-panel">
-      <div class="card-head" style="font-size:13px;"><span>Studio Settings, Queue & Hardware</span><button class="btn-sm" onclick="$('settingsDrawer').classList.remove('open')">✕ Close</button></div>
+      <div class="card-head" style="font-size:13px;"><span id="settingsDrawerTitle">Studio Settings, Queue & Hardware</span><button type="button" class="btn-sm" id="btnCloseSettingsDrawer" onclick="closeSettingsDrawer()">✕ Close</button></div>
 
       <div class="card">
         <div class="card-head"><span>Whisper Approval Queue</span><span class="chip gold" id="queueCount">0</span></div>
@@ -424,21 +460,21 @@ STUDIO_HTML = r"""<!DOCTYPE html>
         <div class="card-head"><span>Desktop Attention Toast & Presence</span></div>
         <div id="presenceBox" style="font-size:12px;color:var(--muted);">Click 📷 Presence in the dock to check camera presence & distance.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-sm gold" id="btnTestToast">🔔 Test Desktop Toast</button>
-          <button class="btn-sm" id="btnExport">Export SHA-256 Bundle</button>
+          <button type="button" class="btn-sm gold" id="btnTestToast">🔔 Test Desktop Toast</button>
+          <button type="button" class="btn-sm" id="btnExport">Export SHA-256 Bundle</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><span>Adaptive Hardware & Telemetry</span><button class="btn-sm" id="btnRefreshDoctor">Refresh</button></div>
+        <div class="card-head"><span>Adaptive Hardware & Telemetry</span><button type="button" class="btn-sm" id="btnRefreshDoctor">Refresh</button></div>
         <div id="doctorBox" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);"></div>
       </div>
     </div>
   </div>
 
-  <button class="nav-btn exit-immersive" id="btnExitImmersive" style="border-color:var(--gold);background:rgba(8,16,28,0.9);">✕ Exit Fullscreen (Esc)</button>
+  <button type="button" class="nav-btn exit-immersive" id="btnExitImmersive" style="border-color:var(--gold);background:rgba(8,16,28,0.9);">✕ Exit Fullscreen (Esc)</button>
 
-  <div class="mokugyo-loader" id="mokugyoLoader">
+  <div class="mokugyo-loader" id="mokugyoLoader" role="status" aria-live="polite" aria-hidden="true">
     <div class="mokugyo-stage">
       <img class="mokugyo-body" src="/assets/mokugyo.png" alt="" />
       <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" />
@@ -446,23 +482,185 @@ STUDIO_HTML = r"""<!DOCTYPE html>
     <div id="loaderLabel" style="color:var(--gold);font-weight:700;letter-spacing:0.3px;">Warming NVIDIA Nemotron Streaming Engine...</div>
   </div>
 
-  <div class="modal-backdrop" id="installModal">
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" aria-hidden="true">
     <div class="modal-card">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/logo.png" style="width:42px;height:42px;object-fit:contain;" />
+        <img src="/assets/logo.png" alt="" aria-hidden="true" style="width:42px;height:42px;object-fit:contain;" />
         <div>
-          <div style="font-size:15px;font-weight:700;color:var(--gold);">Install Roshi's Live Chat Studio</div>
+          <div id="installModalTitle" style="font-size:15px;font-weight:700;color:var(--gold);">Install Roshi's Live Chat Studio</div>
           <div style="font-size:12px;color:var(--muted);">Launch as a native desktop app on https://roshi.livechat.local/</div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn-sm" id="btnDismissInstall">Not now</button>
-        <button class="btn-sm gold" id="btnConfirmInstall">Install Desktop App</button>
+        <button type="button" class="btn-sm" id="btnDismissInstall">Not now</button>
+        <button type="button" class="btn-sm gold" id="btnConfirmInstall">Install Desktop App</button>
       </div>
     </div>
   </div>
 
   <script>
+    const LC_STORAGE_KEY = "roshi_live_chat_studio_locale";
+    const LC_SUPPORTED_LOCALES = ["en", "es", "zh", "hi", "ar", "pt", "fr", "ja", "de", "ko"];
+    const LC_LOCALE_LABELS = {
+      en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية",
+      pt: "Português", fr: "Français", ja: "日本語", de: "Deutsch", ko: "한국어",
+    };
+    const LC_I18N = {
+      en: {
+        "skip": "Skip to main live studio", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ Rooms", "btn.settings": "⚙ Settings & Queue",
+        "btn.theater": "🎬 Theater", "btn.fullscreen": "⛶ Fullscreen", "btn.install": "⬇ Install",
+        "hdr.liveRooms": "Live Rooms", "hdr.aiIds": "AI Identities",
+        "hdr.speakers": "Active Speakers & Mics", "hdr.lanJoin": "LAN Multi-Device Join",
+        "btn.goLive": "🎙 Go Live", "btn.interrupt": "⏹ Interrupt AI",
+        "btn.repeat": "↻ Repeat", "btn.presence": "📷 Presence",
+        "dock.msgPh": "Type a message or speak freely... (Enter to send)",
+      },
+      es: {
+        "skip": "Saltar al estudio en vivo principal", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ Salas", "btn.settings": "⚙ Ajustes y Cola",
+        "btn.theater": "🎬 Teatro", "btn.fullscreen": "⛶ Pantalla completa",
+        "hdr.liveRooms": "Salas activas", "hdr.aiIds": "Identidades IA",
+        "hdr.speakers": "Hablantes y micrófonos", "hdr.lanJoin": "Unión LAN multidispositivo",
+        "btn.goLive": "🎙 En vivo", "btn.interrupt": "⏹ Interrumpir IA",
+        "btn.repeat": "↻ Repetir", "btn.presence": "📷 Presencia",
+        "dock.msgPh": "Escribe un mensaje o habla libremente...",
+      },
+      zh: {
+        "skip": "跳到实时工作室主区", "brand.title": "Roshi 实时对话",
+        "btn.rooms": "☰ 房间", "btn.settings": "⚙ 设置与队列",
+        "btn.theater": "🎬 剧场", "btn.fullscreen": "⛶ 全屏",
+        "hdr.liveRooms": "实时房间", "hdr.aiIds": "AI 身份",
+        "hdr.speakers": "当前说话人与麦克风", "hdr.lanJoin": "局域网多设备加入",
+        "btn.goLive": "🎙 开始直播", "btn.interrupt": "⏹ 打断 AI",
+        "btn.repeat": "↻ 重复", "btn.presence": "📷 在场检测",
+        "dock.msgPh": "输入消息或直接说话…（回车发送）",
+      },
+      hi: {
+        "skip": "मुख्य लाइव स्टूडियो पर जाएँ", "brand.title": "रोशी लाइव चैट",
+        "btn.rooms": "☰ रूम", "btn.settings": "⚙ सेटिंग्स",
+        "btn.theater": "🎬 थिएटर", "btn.fullscreen": "⛶ फ़ुलस्क्रीन",
+        "btn.goLive": "🎙 लाइव शुरू करें", "dock.msgPh": "संदेश लिखें या बोलें…",
+      },
+      ar: {
+        "skip": "الانتقال إلى استوديو البث المباشر الرئيسي", "brand.title": "دردشة روشي المباشرة",
+        "btn.rooms": "☰ الغرف", "btn.settings": "⚙ الإعدادات والقائمة",
+        "btn.theater": "🎬 المسرح", "btn.fullscreen": "⛶ ملء الشاشة",
+        "hdr.liveRooms": "الغرف النشطة", "hdr.aiIds": "هويات الذكاء الاصطناعي",
+        "hdr.speakers": "المتحدثون والميكروفونات", "hdr.lanJoin": "انضمام LAN عبر الأجهزة",
+        "btn.goLive": "🎙 بدء البث", "btn.interrupt": "⏹ مقاطعة الذكاء الاصطناعي",
+        "btn.repeat": "↻ تكرار", "btn.presence": "📷 الحضور",
+        "dock.msgPh": "اكتب رسالة أو تحدث بحرية...",
+      },
+      pt: {
+        "skip": "Pular para o estúdio ao vivo", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ Salas", "btn.settings": "⚙ Ajustes e Fila",
+        "btn.theater": "🎬 Teatro", "btn.fullscreen": "⛶ Tela cheia",
+        "btn.goLive": "🎙 Ao Vivo", "dock.msgPh": "Digite uma mensagem ou fale...",
+      },
+      fr: {
+        "skip": "Aller au studio en direct", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ Salles", "btn.settings": "⚙ Réglages & File",
+        "btn.theater": "🎬 Théâtre", "btn.fullscreen": "⛶ Plein écran",
+        "btn.goLive": "🎙 En direct", "dock.msgPh": "Tapez un message ou parlez...",
+      },
+      ja: {
+        "skip": "ライブスタジオ本体へスキップ", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ ルーム", "btn.settings": "⚙ 設定とキュー",
+        "btn.theater": "🎬 シアター", "btn.fullscreen": "⛶ 全画面",
+        "btn.goLive": "🎙 開始", "dock.msgPh": "メッセージを入力または話しかける…",
+      },
+      de: {
+        "skip": "Zum Live-Studio-Bereich springen", "brand.title": "Roshi Live Chat",
+        "btn.rooms": "☰ Räume", "btn.settings": "⚙ Einstellungen",
+        "btn.theater": "🎬 Theater", "btn.fullscreen": "⛶ Vollbild",
+        "btn.goLive": "🎙 Live gehen", "dock.msgPh": "Nachricht eingeben oder sprechen...",
+      },
+      ko: {
+        "skip": "라이브 스튜디오 본문으로 건너뛰기", "brand.title": "Roshi 라이브 챗",
+        "btn.rooms": "☰ 방", "btn.settings": "⚙ 설정 및 대기열",
+        "btn.theater": "🎬 극장", "btn.fullscreen": "⛶ 전체 화면",
+        "btn.goLive": "🎙 라이브 시작", "dock.msgPh": "메시지를 입력하거나 말하세요...",
+      },
+    };
+    function normLcTag(t) {
+      if (!t || typeof t !== "string") return "";
+      const c = t.trim().replace(/_/g, "-");
+      if (!c) return "";
+      try {
+        if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {
+          const l = new Intl.Locale(c);
+          const m = typeof l.maximize === "function" ? l.maximize() : l;
+          const b = (m.language || l.language || "").toLowerCase();
+          if (LC_SUPPORTED_LOCALES.includes(b)) return b;
+        }
+      } catch {}
+      const p = c.toLowerCase().split("-")[0];
+      return LC_SUPPORTED_LOCALES.includes(p) ? p : "";
+    }
+    function resolveLcLocale() {
+      try {
+        const q = normLcTag(new URLSearchParams(window.location.search || "").get("lang") || "");
+        if (q) { try { localStorage.setItem(LC_STORAGE_KEY, q); } catch {} return q; }
+      } catch {}
+      try {
+        const s = normLcTag(localStorage.getItem(LC_STORAGE_KEY) || "");
+        if (s) return s;
+      } catch {}
+      const navs = [].concat(navigator.languages || [], navigator.language || []);
+      for (const c of navs) {
+        const m = normLcTag(c);
+        if (m) return m;
+      }
+      return "en";
+    }
+    function applyLcLocale(loc, persist) {
+      const code = LC_SUPPORTED_LOCALES.includes(loc) ? loc : "en";
+      const d = LC_I18N[code] || LC_I18N.en;
+      const fb = LC_I18N.en;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        const v = d[k] || fb[k];
+        if (v) el.textContent = v;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        const v = d[k] || fb[k];
+        if (v) el.setAttribute("placeholder", v);
+      });
+      const sel = document.getElementById("studioLocaleSelect");
+      if (sel && sel.value !== code) sel.value = code;
+      if (persist) {
+        try { localStorage.setItem(LC_STORAGE_KEY, code); } catch {}
+        const live = document.getElementById("studioLiveStatus");
+        if (live) live.textContent = LC_LOCALE_LABELS[code] || code;
+      }
+    }
+    function initLcI18n() {
+      const sel = document.getElementById("studioLocaleSelect");
+      if (sel && !sel.options.length) {
+        for (const c of LC_SUPPORTED_LOCALES) {
+          const o = document.createElement("option");
+          o.value = c;
+          o.textContent = LC_LOCALE_LABELS[c] || c;
+          sel.appendChild(o);
+        }
+        sel.addEventListener("change", (ev) => applyLcLocale(ev.target.value, true));
+      }
+      applyLcLocale(resolveLcLocale(), false);
+    }
+    let _drawerOpener = null;
+    window.closeSettingsDrawer = () => {
+      const dr = document.getElementById("settingsDrawer");
+      if (!dr) return;
+      dr.classList.remove("open");
+      dr.setAttribute("aria-hidden", "true");
+      document.getElementById("btnSettingsDrawer").setAttribute("aria-expanded", "false");
+      if (_drawerOpener && typeof _drawerOpener.focus === "function") _drawerOpener.focus();
+      _drawerOpener = null;
+    };
     const state = {
       rooms: [],
       activeRoomId: "",
@@ -492,9 +690,13 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       return data;
     }
 
-    function showLoader(msg) { $("loaderLabel").textContent = msg || "Loading..."; $("mokugyoLoader").classList.add("visible"); }
-    function hideLoader() { $("mokugyoLoader").classList.remove("visible"); }
-    window.closePopovers = () => { $("popMode").classList.remove("open"); $("popVol").classList.remove("open"); };
+    function showLoader(msg) { $("loaderLabel").textContent = msg || "Loading..."; const l = $("mokugyoLoader"); l.classList.add("visible"); l.setAttribute("aria-hidden", "false"); }
+    function hideLoader() { const l = $("mokugyoLoader"); l.classList.remove("visible"); l.setAttribute("aria-hidden", "true"); }
+    window.closePopovers = () => {
+      $("popMode").classList.remove("open"); $("popVol").classList.remove("open");
+      $("btnModePop").setAttribute("aria-expanded", "false");
+      $("btnVolPop").setAttribute("aria-expanded", "false");
+    };
 
     // ── Layout Controls (Resizable Splitters + Collapsible Rails + Theater T + Fullscreen F) ──
     function initLayoutControls() {
@@ -525,14 +727,26 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       bindSplitter(rightSplit, "--right-w", "rlc_c_right_w", true);
 
       $("btnRoomsDrawer").onclick = () => {
-        leftRail.classList.toggle("collapsed");
-        leftSplit.classList.toggle("hidden", leftRail.classList.contains("collapsed"));
-        $("btnRoomsDrawer").classList.toggle("active", !leftRail.classList.contains("collapsed"));
+        const collapsed = leftRail.classList.toggle("collapsed");
+        leftRail.setAttribute("aria-hidden", collapsed ? "true" : "false");
+        leftSplit.classList.toggle("hidden", collapsed);
+        $("btnRoomsDrawer").classList.toggle("active", !collapsed);
+        $("btnRoomsDrawer").setAttribute("aria-expanded", collapsed ? "false" : "true");
       };
-      $("btnSettingsDrawer").onclick = () => $("settingsDrawer").classList.toggle("open");
+      $("btnSettingsDrawer").onclick = () => {
+        const dr = $("settingsDrawer");
+        const isOpen = dr.classList.toggle("open");
+        dr.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        $("btnSettingsDrawer").setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) {
+          _drawerOpener = document.activeElement;
+          setTimeout(() => $("btnCloseSettingsDrawer").focus(), 10);
+        }
+      };
       $("btnTheater").onclick = () => {
-        document.body.classList.toggle("theater");
-        $("btnTheater").classList.toggle("active", document.body.classList.contains("theater"));
+        const on = document.body.classList.toggle("theater");
+        $("btnTheater").classList.toggle("active", on);
+        $("btnTheater").setAttribute("aria-pressed", on ? "true" : "false");
       };
       async function toggleFs() {
         if (!document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => {});
@@ -544,12 +758,17 @@ STUDIO_HTML = r"""<!DOCTYPE html>
         const fs = Boolean(document.fullscreenElement);
         document.body.classList.toggle("immersive", fs);
         $("btnFullscreen").classList.toggle("active", fs);
+        $("btnFullscreen").setAttribute("aria-pressed", fs ? "true" : "false");
       });
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closePopovers();
+          if ($("settingsDrawer").classList.contains("open")) { e.preventDefault(); closeSettingsDrawer(); return; }
+          if ($("installModal").classList.contains("visible")) { e.preventDefault(); $("btnDismissInstall").click(); return; }
+        }
         if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target || {}).tagName)) return;
         if (e.key === "t" || e.key === "T") $("btnTheater").click();
         if (e.key === "f" || e.key === "F") toggleFs();
-        if (e.key === "Escape") closePopovers();
       });
     }
 
@@ -1231,15 +1450,17 @@ STUDIO_HTML = r"""<!DOCTYPE html>
       window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); state.deferredPrompt = e; $("btnInstallApp").style.display = "inline-flex"; });
       api("/api/v1/app/status").then(st => { if (!st.installed && !st.dismissed) { $("btnInstallApp").style.display = "inline-flex"; } }).catch(() => {});
     }
-    $("btnInstallApp").onclick = () => $("installModal").classList.add("visible");
-    $("btnDismissInstall").onclick = async () => { $("installModal").classList.remove("visible"); await api("/api/v1/app/dismiss-install", { method: "POST", body: "{}" }).catch(() => {}); };
+    $("btnInstallApp").onclick = () => { $("installModal").classList.add("visible"); $("installModal").setAttribute("aria-hidden", "false"); $("btnDismissInstall").focus(); };
+    $("btnDismissInstall").onclick = async () => { $("installModal").classList.remove("visible"); $("installModal").setAttribute("aria-hidden", "true"); await api("/api/v1/app/dismiss-install", { method: "POST", body: "{}" }).catch(() => {}); };
     $("btnConfirmInstall").onclick = async () => {
       $("installModal").classList.remove("visible");
+      $("installModal").setAttribute("aria-hidden", "true");
       if (state.deferredPrompt) { state.deferredPrompt.prompt(); state.deferredPrompt = null; }
       await api("/api/v1/app/install", { method: "POST", body: "{}" }).catch(() => {});
       $("btnInstallApp").style.display = "none";
     };
 
+    initLcI18n();
     initLayoutControls();
     loadAll();
     requestAnimationFrame(animateStage);
@@ -1249,54 +1470,123 @@ STUDIO_HTML = r"""<!DOCTYPE html>
 """
 
 LAN_JOIN_HTML = r"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Join Roshi Live Chat Room</title>
   <style>
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { margin:0; background:#070e19; color:#eef4ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:14px; }
+    :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 6px; }
+    .skip-link { position:fixed; top:-120px; inset-inline-start:12px; z-index:999; background:#f3cc7a; color:#070e19; font-weight:700; padding:8px 12px; border-radius:8px; text-decoration:none; }
+    .skip-link:focus, .skip-link:focus-visible { top:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     .wrap { max-width:540px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
     .card { background:#101d33; border:1px solid rgba(212,168,83,0.28); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-    h2 { margin:0; color:#d4a853; font-size:17px; }
-    input, select, button { border-radius:10px; padding:10px 12px; font-size:15px; border:1px solid rgba(148,163,184,0.25); background:#0a1322; color:#eef4ff; }
+    .head-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    h1, h2 { margin:0; color:#d4a853; font-size:17px; }
+    label { font-size:12px; color:#94a3b8; }
+    input, select, button { border-radius:10px; padding:10px 12px; font-size:15px; border:1px solid rgba(148,163,184,0.25); background:#0a1322; color:#eef4ff; max-width:100%; }
     button { background:rgba(212,168,83,0.22); border-color:#d4a853; color:#fef3c7; font-weight:700; cursor:pointer; }
     button.recording { background:rgba(251,113,133,0.28); border-color:#fb7185; color:#ffe4e6; }
     #log { max-height:42vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-    .turn { background:#091220; border-left:3px solid #38bdf8; border-radius:8px; padding:8px 10px; font-size:14px; }
-    .turn.ai { border-left-color:#d4a853; }
+    .turn { background:#091220; border-inline-start:3px solid #38bdf8; border-radius:8px; padding:8px 10px; font-size:14px; }
+    .turn.ai { border-inline-start-color:#d4a853; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <a class="skip-link" href="#main-join" id="joinSkipLink">Skip to join form</a>
+  <main class="wrap" id="main-join" tabindex="-1">
     <div class="card">
-      <h2>✦ Join Roshi Live Chat</h2>
+      <div class="head-row">
+        <h1 id="joinTitle">✦ Join Roshi Live Chat</h1>
+        <select id="joinLocaleSelect" aria-label="Language" style="padding:5px 8px;font-size:12px;"></select>
+      </div>
       <div id="joinForm" style="display:flex;flex-direction:column;gap:8px;">
+        <label for="nameIn" id="lblName">Your name</label>
         <input id="nameIn" placeholder="Your name (e.g. Jordan)" />
+        <label for="roleIn" id="lblRole">Role</label>
         <select id="roleIn">
           <option value="participant">Participant</option>
           <option value="supervisor">Supervisor / Moderator</option>
           <option value="host">Host</option>
           <option value="observer">Observer</option>
         </select>
-        <button id="btnJoin">Join Active Room</button>
+        <button type="button" id="btnJoin">Join Active Room</button>
       </div>
       <div id="liveControls" style="display:none;flex-direction:column;gap:8px;">
-        <div id="roomTitle" style="font-size:13px;color:#38bdf8;font-weight:700;"></div>
-        <button id="btnMic">🎙 Tap to Speak (Send Voice Turn)</button>
+        <div id="roomTitle" style="font-size:13px;color:#38bdf8;font-weight:700;" aria-live="polite"></div>
+        <button type="button" id="btnMic">🎙 Tap to Speak (Send Voice Turn)</button>
         <div style="display:flex;gap:6px;">
+          <label for="txtIn" class="sr-only">Message</label>
           <input id="txtIn" style="flex:1;" placeholder="Or type a message..." />
-          <button id="btnTxt">Send</button>
+          <button type="button" id="btnTxt">Send</button>
         </div>
       </div>
     </div>
     <div class="card">
-      <div style="font-size:12px;color:#d4a853;font-weight:700;text-transform:uppercase;">Live Room Transcript</div>
-      <div id="log"></div>
+      <h2 style="font-size:12px;color:#d4a853;font-weight:700;text-transform:uppercase;" id="lblTranscript">Live Room Transcript</h2>
+      <div id="log" role="log" aria-live="polite"></div>
     </div>
-  </div>
+  </main>
   <audio id="remoteAiAudio" autoplay playsinline></audio>
   <script>
+    (function initJoinI18n() {
+      const LOCALES = ["en","es","zh","hi","ar","pt","fr","ja","de","ko"];
+      const LABELS = {en:"English",es:"Español",zh:"中文",hi:"हिन्दी",ar:"العربية",pt:"Português",fr:"Français",ja:"日本語",de:"Deutsch",ko:"한국어"};
+      const TXT = {
+        en: {skip:"Skip to join form",title:"✦ Join Roshi Live Chat",join:"Join Active Room"},
+        es: {skip:"Saltar al formulario",title:"✦ Unirse a Roshi Live Chat",join:"Unirse a la sala"},
+        zh: {skip:"跳到加入表单",title:"✦ 加入 Roshi 实时对话",join:"加入当前房间"},
+        hi: {skip:"जॉइन फ़ॉर्म पर जाएँ",title:"✦ रोशी लाइव चैट से जुड़ें",join:"सक्रिय रूम में शामिल हों"},
+        ar: {skip:"الانتقال إلى نموذج الانضمام",title:"✦ الانضمام إلى دردشة روشي المباشرة",join:"الانضمام إلى الغرفة النشطة"},
+        pt: {skip:"Pular para formulário",title:"✦ Entrar no Roshi Live Chat",join:"Entrar na sala ativa"},
+        fr: {skip:"Aller au formulaire",title:"✦ Rejoindre Roshi Live Chat",join:"Rejoindre la salle"},
+        ja: {skip:"参加フォームへ",title:"✦ Roshi Live Chat に参加",join:"ルームに参加"},
+        de: {skip:"Zum Beitrittsformular",title:"✦ Roshi Live Chat beitreten",join:"Aktivem Raum beitreten"},
+        ko: {skip:"참여 양식으로 건너뛰기",title:"✦ Roshi 라이브 챗 참여",join:"활성 방 참여"}
+      };
+      function norm(t) {
+        if (!t) return "";
+        const c = String(t).trim().replace(/_/g, "-");
+        try {
+          if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {
+            const l = new Intl.Locale(c);
+            const m = typeof l.maximize === "function" ? l.maximize() : l;
+            const b = (m.language || l.language || "").toLowerCase();
+            if (LOCALES.includes(b)) return b;
+          }
+        } catch {}
+        const p = c.toLowerCase().split("-")[0];
+        return LOCALES.includes(p) ? p : "";
+      }
+      function pick() {
+        try { const q = norm(new URLSearchParams(window.location.search || "").get("lang") || ""); if (q) return q; } catch {}
+        try { const s = norm(localStorage.getItem("roshi_lc_join_locale") || ""); if (s) return s; } catch {}
+        for (const c of [].concat(navigator.languages || [], navigator.language || [])) { const m = norm(c); if (m) return m; }
+        return "en";
+      }
+      function apply(loc, persist) {
+        const code = LOCALES.includes(loc) ? loc : "en";
+        const d = TXT[code] || TXT.en;
+        document.documentElement.lang = code;
+        document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+        document.getElementById("joinSkipLink").textContent = d.skip;
+        document.getElementById("joinTitle").textContent = d.title;
+        document.getElementById("btnJoin").textContent = d.join;
+        const sel = document.getElementById("joinLocaleSelect");
+        if (sel && sel.value !== code) sel.value = code;
+        if (persist) { try { localStorage.setItem("roshi_lc_join_locale", code); } catch {} }
+      }
+      const sel = document.getElementById("joinLocaleSelect");
+      if (sel) {
+        for (const c of LOCALES) { const o = document.createElement("option"); o.value = c; o.textContent = LABELS[c] || c; sel.appendChild(o); }
+        sel.addEventListener("change", (ev) => apply(ev.target.value, true));
+      }
+      apply(pick(), false);
+    })();
     let roomId = "", participantId = "", displayName = "", role = "participant";
     let recording = false, audioCtx = null, mediaStream = null, pcmChunks = [];
 
